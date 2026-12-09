@@ -1,16 +1,14 @@
 /**
  * ======================================================================================
- * MYNOUPAD S3 — MASTER CONSOLE v7.0
+ * MYNOUPAD S3 — MASTER CONSOLE v7.3
  * ======================================================================================
  * Hardware: ESP32-S3 Dual Core @ 240MHz
  * Flash: 16MB (9.9MB FFat partition for DuckyScripts & labels)
  * USB: TinyUSB Stack (HID + CDC) for simultaneous keyboard and media emulation
  * Display: SSD1306 OLED (128x64) via I2C bus
  *
- * Compilation Requirements:
- * - USB CDC On Boot: Enabled
- * - USB Mode: TinyUSB
- * - Partition Scheme: 16M Flash (3MB APP / 9.9MB FATFS)
+ * Build: see platformio.ini (PlatformIO) or README "Option B: Arduino IDE".
+ * Configuration: src/secrets.h (copy from src/secrets.h.example).
  * ======================================================================================
  */
 
@@ -49,11 +47,37 @@
 #define PIN_BUZZER   10
 #define PIN_MOTOR    18
 
-#define FIRMWARE_VERSION "7.2"
+#define FIRMWARE_VERSION "7.3"
+
+// Optional features (override in secrets.h). Defaults keep the v7.2 behaviour.
+#ifndef ENABLE_HOME_ASSISTANT
+#define ENABLE_HOME_ASSISTANT 1
+#endif
+#ifndef ENABLE_PC_BRIDGE
+#define ENABLE_PC_BRIDGE 1
+#endif
+#ifndef ENABLE_BRIDGE_HOTKEY
+#define ENABLE_BRIDGE_HOTKEY 1
+#endif
 #ifndef SECRET_HA_URL
 #define SECRET_HA_URL    "http://homeassistant.local:8123"
 #endif
+#ifndef SECRET_HA_TOKEN
+#define SECRET_HA_TOKEN  ""
+#endif
+#ifndef SECRET_WEB_USER
+#define SECRET_WEB_USER  ""
+#endif
+#ifndef SECRET_WEB_PASSWORD
+#define SECRET_WEB_PASSWORD ""
+#endif
 #define HA_BASE_URL      SECRET_HA_URL
+
+// Web requests that change state must carry this header. Browsers cannot add it
+// cross-site without a CORS preflight (which this device does not answer), so a
+// random web page cannot trigger macros on the pad.
+#define API_GUARD_HEADER "X-MynouPAD"
+#define LABEL_MAX_LEN    20
 
 // Global objects
 Adafruit_NeoPixel pixels(1, PIN_NEO_RGB, NEO_GRB + NEO_KHZ800);
@@ -104,6 +128,10 @@ bool state_lastKeys[3][3] = { {false, false, false}, {false, false, false}, {fal
 unsigned long time_lastDebounce[3][3] = { {0, 0, 0}, {0, 0, 0}, {0, 0, 0} };
 const int DEBOUNCE_MS = 35;
 
+bool mdnsStarted              = false;
+unsigned long lastWifiRetryMs = 0;
+const unsigned long WIFI_RETRY_INTERVAL_MS = 30000;
+
 long lastEncoderValue     = 0;
 bool isComboModeActive    = false;
 bool knobStateHistory     = false;
@@ -136,7 +164,7 @@ const int KNOB_LONG_PRESS_MS   = 600;
 const char mascot_svg[] PROGMEM = R"rawliteral(<svg xmlns="http://www.w3.org/2000/svg" viewBox="27.5 -0.5 72 72" width="128" height="128"><rect x="28.5" y="0.5" width="70" height="70" rx="18" fill="#0c141e" fill-opacity="0.78" stroke="#eaecee" stroke-opacity="0.28" stroke-width="1.5"/><rect x="41" y="19" width="12" height="12" rx="1.5" fill="#7aa2be"/><rect x="74" y="19" width="12" height="12" rx="1.5" fill="#7aa2be"/><rect x="52" y="48" width="25" height="4" fill="#eaecee"/><polygon points="43,40 47,40 56,52 52,52" fill="#eaecee"/><polygon points="81,40 85,40 76,52 72,52" fill="#eaecee"/></svg>)rawliteral";
 
 // --------------------------------------------------------------------------------------
-// MynouPAD Studio v7.2 Web UI — Home Assistant Frosted Glass Dark Theme
+// MynouPAD Studio v7.3 Web UI — Home Assistant Frosted Glass Dark Theme
 // --------------------------------------------------------------------------------------
 const char index_html[] PROGMEM = R"rawliteral(
 <!DOCTYPE html>
@@ -144,10 +172,10 @@ const char index_html[] PROGMEM = R"rawliteral(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MynouPAD Studio v7.2</title>
-<link rel="icon" type="image/svg+xml" href="/mascot.svg?v=7.2">
+<title>MynouPAD Studio v7.3</title>
+<link rel="icon" type="image/svg+xml" href="/mascot.svg?v=7.3">
 <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='27.5 -0.5 72 72'%3E%3Crect x='28.5' y='0.5' width='70' height='70' rx='18' fill='%230c141e' fill-opacity='0.78' stroke='%23eaecee' stroke-opacity='0.28' stroke-width='1.5'/%3E%3Crect x='41' y='19' width='12' height='12' rx='1.5' fill='%237aa2be'/%3E%3Crect x='74' y='19' width='12' height='12' rx='1.5' fill='%237aa2be'/%3E%3Crect x='52' y='48' width='25' height='4' fill='%23eaecee'/%3E%3Cpolygon points='43,40 47,40 56,52 52,52' fill='%23eaecee'/%3E%3Cpolygon points='81,40 85,40 76,52 72,52' fill='%23eaecee'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="/mascot.svg?v=7.2">
+<link rel="apple-touch-icon" href="/mascot.svg?v=7.3">
 <style>
 :root{
   --bg-fallback:radial-gradient(1100px 620px at 14% 8%,rgba(122,162,190,.24),transparent 60%),radial-gradient(900px 540px at 88% 12%,rgba(41,66,84,.38),transparent 62%),linear-gradient(155deg,#02060b 0%,#0b1520 52%,#040a11 100%);
@@ -299,7 +327,7 @@ textarea.editor{
         <polygon points="81,40 85,40 76,52 72,52" fill="#eaecee"/>
       </svg>
       <div>
-        <h1>MynouPAD Studio <span style="color:var(--accent-light)">v7.2</span></h1>
+        <h1>MynouPAD Studio <span style="color:var(--accent-light)">v7.3</span></h1>
         <small id="subline">ESP32-S3 TinyUSB HID + Home Assistant Frosted Glass Console</small>
       </div>
     </div>
@@ -386,6 +414,13 @@ textarea.editor{
 const KEYS=['7','8','9','4','5','6','1','2','3'];
 let curBtn='9', curMode='macro', statusData={macros:{},labels:{}};
 
+const API_HDR={'X-MynouPAD':'1'};
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function apiPost(url,params){
+  return fetch(url,{method:'POST',headers:API_HDR,body:new URLSearchParams(params)});
+}
 function toast(msg){
   const t=document.getElementById('toast');
   t.textContent=msg; t.classList.add('show');
@@ -406,7 +441,7 @@ function renderMatrix(){
     b.type='button';
     b.className=`keycap ${curMode==='combo'?'combo-mode':''} ${k===curBtn?'selected':''} ${sz>0?'has-file':''}`;
     b.onclick=()=>selectKey(k);
-    b.innerHTML=`<div class="key-num">TECLA ${k}</div><div class="key-lbl">${lbl}</div><div class="key-sz">${sz>0?sz+' B':'vazio'}</div>`;
+    b.innerHTML=`<div class="key-num">TECLA ${k}</div><div class="key-lbl">${esc(lbl)}</div><div class="key-sz">${sz>0?sz+' B':'vazio'}</div>`;
     box.appendChild(b);
   });
 }
@@ -461,24 +496,24 @@ function ins(txt){
 async function saveCurrent(){
   const script=document.getElementById('editor').value;
   const label=document.getElementById('label-input').value.trim();
-  const body=new URLSearchParams({btn:curBtn,script});
-  if(curMode==='combo') body.append('isCombo','true');
-  await fetch('/save',{method:'POST',body});
-  await fetch('/api/labels',{method:'POST',body:new URLSearchParams({key:`${curMode}_${curBtn}`,label})});
+  const params={btn:curBtn,script};
+  if(curMode==='combo') params.isCombo='true';
+  const r1=await apiPost('/save',params);
+  const r2=await apiPost('/api/labels',{key:`${curMode}_${curBtn}`,label});
   await fetchStatus();
-  toast(`Salvo: ${curMode}_${curBtn}`);
+  toast(r1.ok&&r2.ok ? `Salvo: ${curMode}_${curBtn}` : 'Erro ao salvar (flash indisponível?)');
 }
 async function clearCurrent(){
   document.getElementById('editor').value='';
   await saveCurrent();
 }
 async function triggerCurrent(){
-  const r=await fetch(`/api/trigger?btn=${curBtn}&mode=${curMode}`);
+  const r=await apiPost('/api/trigger',{btn:curBtn,mode:curMode});
   if(r.ok) toast(`Executado: ${curMode}_${curBtn}`);
   setTimeout(fetchStatus,300);
 }
 async function sendAction(cmd){
-  await fetch(`/api/action?cmd=${cmd}`);
+  await apiPost('/api/action',{cmd});
   setTimeout(fetchStatus,250);
 }
 window.onload=async()=>{ await fetchStatus(); await loadEditor(); setInterval(fetchStatus,3000); };
@@ -528,9 +563,6 @@ String traduzirNome(String fileName) {
         return it->second;
     }
 
-    if (fileName == "combo_8") return "AC Escritorio";
-    if (fileName == "combo_1") return "Bridge Python";
-    if (fileName == "macro_9" || fileName == "combo_9") return "Alternar Monitor";
     return fileName;
 }
 
@@ -568,8 +600,10 @@ uint8_t mapSpecialKey(const String& tok) {
 }
 
 bool callHomeAssistantService(const String& servicePath, const String& entityId) {
+    if (!ENABLE_HOME_ASSISTANT) return false;
     if (WiFi.status() != WL_CONNECTED) return false;
     HTTPClient http;
+    http.setConnectTimeout(1500);
     http.setTimeout(1500);
     String url = String(HA_BASE_URL) + "/api/services/" + servicePath;
     if (!http.begin(url)) return false;
@@ -581,15 +615,15 @@ bool callHomeAssistantService(const String& servicePath, const String& entityId)
     return (code >= 200 && code < 300);
 }
 
-void processarLinhaDucky(String linha) {
+// Returns false when the line was not recognised or a Home Assistant call failed.
+bool processarLinhaDucky(String linha) {
     linha.trim();
-    if (linha.length() == 0 || linha.startsWith("REM ")) return;
+    if (linha.length() == 0 || linha == "REM" || linha.startsWith("REM ")) return true;
 
     if (linha.startsWith("HA_TOGGLE ")) {
         String entity = linha.substring(10);
         entity.trim();
-        callHomeAssistantService("homeassistant/toggle", entity);
-        return;
+        return callHomeAssistantService("homeassistant/toggle", entity);
     }
 
     if (linha.startsWith("HA_SERVICE ")) {
@@ -600,18 +634,17 @@ void processarLinhaDucky(String linha) {
         String ent = (sp > 0) ? rest.substring(sp + 1) : "";
         ent.trim();
         svc.replace(".", "/");
-        callHomeAssistantService(svc, ent);
-        return;
+        return callHomeAssistantService(svc, ent);
     }
 
     if (linha.startsWith("STRING ")) {
         Keyboard.print(linha.substring(7));
-        return;
+        return true;
     }
 
     if (linha.startsWith("DELAY ")) {
         delay(linha.substring(6).toInt());
-        return;
+        return true;
     }
 
     String upperLine = linha;
@@ -619,17 +652,17 @@ void processarLinhaDucky(String linha) {
     if (upperLine == "VOLUME_UP" || upperLine == "VOL_UP") {
         ConsumerControl.press(CONSUMER_CONTROL_VOLUME_INCREMENT);
         ConsumerControl.release();
-        return;
+        return true;
     }
     if (upperLine == "VOLUME_DOWN" || upperLine == "VOL_DOWN") {
         ConsumerControl.press(CONSUMER_CONTROL_VOLUME_DECREMENT);
         ConsumerControl.release();
-        return;
+        return true;
     }
     if (upperLine == "MUTE" || upperLine == "VOLUME_MUTE") {
         ConsumerControl.press(CONSUMER_CONTROL_MUTE);
         ConsumerControl.release();
-        return;
+        return true;
     }
 
     // Tokenize combo/key sequence separated by spaces or '+'
@@ -637,6 +670,7 @@ void processarLinhaDucky(String linha) {
     norm.replace("+", " ");
     bool hasModifier = false;
     bool pressedAny  = false;
+    bool unknownTok  = false;
 
     int start = 0;
     while (start < (int)norm.length()) {
@@ -679,6 +713,8 @@ void processarLinhaDucky(String linha) {
                 char ch = hasModifier ? (char)tolower(rawTok[0]) : rawTok[0];
                 Keyboard.press((uint8_t)ch);
                 pressedAny = true;
+            } else {
+                unknownTok = true;
             }
         }
     }
@@ -687,6 +723,7 @@ void processarLinhaDucky(String linha) {
         delay(95);
         Keyboard.releaseAll();
     }
+    return pressedAny && !unknownTok;
 }
 
 bool executarArquivoDucky(String fileName) {
@@ -705,11 +742,12 @@ bool executarArquivoDucky(String fileName) {
     traceMacroFile = fullPath;
     lastFriendlyMacro = traduzirNome(fullPath);
     traceTimer = millis();
+    int failedLines = 0;
     while (scriptFile.available()) {
-        processarLinhaDucky(scriptFile.readStringUntil('\n'));
+        if (!processarLinhaDucky(scriptFile.readStringUntil('\n'))) failedLines++;
     }
     scriptFile.close();
-    traceMacroResult = "SUCCESS";
+    traceMacroResult = (failedLines == 0) ? "SUCCESS" : ("WARN: " + String(failedLines) + " line(s)");
     pendingHaSync = true;
     return true;
 }
@@ -718,6 +756,7 @@ bool executarArquivoDucky(String fileName) {
 // Home Assistant Telemetry Sync (Executed asynchronously in loop)
 // --------------------------------------------------------------------------------------
 void syncHomeAssistantStatus() {
+    if (!ENABLE_HOME_ASSISTANT) return;
     if (WiFi.status() != WL_CONNECTED) return;
 
     JsonDocument doc;
@@ -740,6 +779,7 @@ void syncHomeAssistantStatus() {
     serializeJson(doc, body);
 
     HTTPClient http;
+    http.setConnectTimeout(800);
     http.setTimeout(800);
     if (http.begin(String(HA_BASE_URL) + "/api/states/sensor.mynoupad_status")) {
         http.addHeader("Authorization", SECRET_HA_TOKEN);
@@ -859,6 +899,11 @@ void atualizaDisplay() {
             display.print("Status: ");
             display.print(traceMacroResult);
         }
+    } else if (!ENABLE_PC_BRIDGE) {
+        display.setCursor(0, 24);
+        display.print("Pronto");
+        display.setCursor(0, 40);
+        display.print(wifiConnected ? WiFi.localIP().toString() : String("Sem Wi-Fi"));
     } else if (!pythonBridgeActive) {
         display.setCursor(18, 28); display.print("Aguardando Python");
         int cX = 64, cY = 48;
@@ -955,18 +1000,168 @@ void triggerHaptic(int pattern) {
 // --------------------------------------------------------------------------------------
 // Setup
 // --------------------------------------------------------------------------------------
+// --------------------------------------------------------------------------------------
+// Web server helpers
+// --------------------------------------------------------------------------------------
+// Optional HTTP login (SECRET_WEB_USER / SECRET_WEB_PASSWORD). Returns false and
+// asks the browser for credentials when they are missing or wrong.
+bool checkAuth(AsyncWebServerRequest *r) {
+    if (strlen(SECRET_WEB_USER) == 0) return true;
+    if (r->authenticate(SECRET_WEB_USER, SECRET_WEB_PASSWORD)) return true;
+    r->requestAuthentication();
+    return false;
+}
+
+// State-changing endpoints: login (if enabled) + POST + X-MynouPAD header.
+bool checkWriteRequest(AsyncWebServerRequest *r) {
+    if (!checkAuth(r)) return false;
+    if (!r->hasHeader(API_GUARD_HEADER)) {
+        r->send(403, "application/json", "{\"error\":\"missing X-MynouPAD header\"}");
+        return false;
+    }
+    return true;
+}
+
+// Reads a parameter from the POST body or, as a fallback, the query string.
+String getArg(AsyncWebServerRequest *r, const char *name, const String &def = "") {
+    if (r->hasParam(name, true)) return r->getParam(name, true)->value();
+    if (r->hasParam(name))       return r->getParam(name)->value();
+    return def;
+}
+
+bool isValidKey(const String &b) {
+    return b.length() == 1 && b[0] >= '1' && b[0] <= '9';
+}
+
+void setupWebServer() {
+    server.on("/", HTTP_GET, [](AsyncWebServerRequest *r) {
+        if (!checkAuth(r)) return;
+        r->send(200, "text/html", index_html);
+    });
+
+    auto sendMascot = [](AsyncWebServerRequest *r) {
+        AsyncWebServerResponse *res = r->beginResponse(200, "image/svg+xml", mascot_svg);
+        res->addHeader("Cache-Control", "no-cache, must-revalidate");
+        r->send(res);
+    };
+    server.on("/mascot.svg", HTTP_GET, sendMascot);
+    server.on("/favicon.ico", HTTP_GET, sendMascot);
+
+    server.on("/api/status", HTTP_GET, [](AsyncWebServerRequest *r) {
+        if (!checkAuth(r)) return;
+        r->send(200, "application/json", buildStatusJson());
+    });
+
+    server.on("/get_macro", HTTP_GET, [](AsyncWebServerRequest *r) {
+        if (!checkAuth(r)) return;
+        String b = getArg(r, "btn");
+        if (!isValidKey(b)) { r->send(400); return; }
+        bool isC = getArg(r, "mode") == "combo";
+        String p = isC ? "/combo_" + b + ".txt" : "/macro_" + b + ".txt";
+        if (ffAtMounted && FFat.exists(p)) r->send(FFat, p, "text/plain"); else r->send(204);
+    });
+
+    server.on("/save", HTTP_POST, [](AsyncWebServerRequest *r) {
+        if (!checkWriteRequest(r)) return;
+        String b = getArg(r, "btn");
+        if (!isValidKey(b) || !r->hasParam("script", true)) { r->send(400); return; }
+        if (!ffAtMounted) { r->send(500, "application/json", "{\"error\":\"FFat not mounted - check partition scheme\"}"); return; }
+        bool isC = r->hasParam("isCombo", true);
+        String p = isC ? "/combo_" + b + ".txt" : "/macro_" + b + ".txt";
+
+        String scriptContent = r->getParam("script", true)->value();
+        scriptContent.trim();
+
+        if (scriptContent.length() == 0) {
+            if (FFat.exists(p)) FFat.remove(p);
+        } else {
+            File f = FFat.open(p, "w");
+            if (!f) { r->send(500, "application/json", "{\"error\":\"write failed\"}"); return; }
+            f.print(scriptContent); f.close();
+        }
+        r->send(200, "application/json", "{\"ok\":true}");
+    });
+
+    server.on("/api/labels", HTTP_POST, [](AsyncWebServerRequest *r) {
+        if (!checkWriteRequest(r)) return;
+        String key = getArg(r, "key");
+        String val = getArg(r, "label");
+        key.trim(); val.trim();
+        bool keyOk = (key.startsWith("macro_") || key.startsWith("combo_")) && isValidKey(key.substring(6));
+        if (!keyOk) { r->send(400); return; }
+        if (val.length() > LABEL_MAX_LEN) val = val.substring(0, LABEL_MAX_LEN);
+        if (val.length() == 0) labelOverrides.erase(key);
+        else labelOverrides[key] = val;
+        saveLabelsToFFat();
+        r->send(200, "application/json", "{\"ok\":true}");
+    });
+
+    server.on("/api/trigger", HTTP_POST, [](AsyncWebServerRequest *r) {
+        if (!checkWriteRequest(r)) return;
+        String b = getArg(r, "btn");
+        if (!isValidKey(b)) { r->send(400, "application/json", "{\"error\":\"btn must be 1..9\"}"); return; }
+        String mode = getArg(r, "mode", "macro");
+        pendingTriggerPath = (mode == "combo") ? ("/combo_" + b + ".txt") : ("/macro_" + b + ".txt");
+        r->send(200, "application/json", "{\"ok\":true,\"queued\":\"" + pendingTriggerPath + "\"}");
+    });
+
+    server.on("/api/action", HTTP_POST, [](AsyncWebServerRequest *r) {
+        if (!checkWriteRequest(r)) return;
+        String cmd = getArg(r, "cmd");
+        if (cmd != "mute" && cmd != "vol_up" && cmd != "vol_down" && cmd != "beep") {
+            r->send(400, "application/json", "{\"error\":\"cmd must be mute|vol_up|vol_down|beep\"}");
+            return;
+        }
+        pendingActionCmd = cmd;
+        r->send(200, "application/json", "{\"ok\":true}");
+    });
+
+    server.begin();
+}
+
+// Keeps Wi-Fi, mDNS and the first Home Assistant sync alive after boot.
+void maintainWifi() {
+    if (WiFi.status() == WL_CONNECTED) {
+        if (!wifiConnected) {
+            wifiConnected = true;
+            pendingHaSync = true;
+            Serial.print("Wi-Fi connected: "); Serial.println(WiFi.localIP());
+        }
+        if (!mdnsStarted && MDNS.begin("mynoupad")) {
+            MDNS.addService("http", "tcp", 80);
+            mdnsStarted = true;
+        }
+    } else {
+        wifiConnected = false;
+        if (millis() - lastWifiRetryMs > WIFI_RETRY_INTERVAL_MS) {
+            lastWifiRetryMs = millis();
+            WiFi.reconnect();
+        }
+    }
+}
+
+// --------------------------------------------------------------------------------------
+// Setup
+// --------------------------------------------------------------------------------------
 void setup() {
     Serial.begin(115200);
     ConsumerControl.begin();
+#ifdef KEYBOARD_LAYOUT
+    Keyboard.begin(KEYBOARD_LAYOUT);
+#else
     Keyboard.begin();
+#endif
     USB.begin();
 
     pixels.begin(); pixels.setBrightness(15); pixels.show();
     Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
-    display.begin(SSD1306_SWITCHCAPVCC, OLED_I2C_ADDR);
+    if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_I2C_ADDR)) {
+        Serial.println("OLED not found - check wiring and I2C address (0x3C/0x3D)");
+    }
 
     showSplash();
-    if (!FFat.begin(true)) Serial.println("FFat Error"); else ffAtMounted = true;
+    if (!FFat.begin(true)) Serial.println("FFat Error - check the partition scheme (3MB APP / 9.9MB FATFS)");
+    else ffAtMounted = true;
     loadLabelsFromFFat();
 
     pinMode(PIN_BUZZER, OUTPUT);
@@ -976,90 +1171,17 @@ void setup() {
     tone(PIN_BUZZER, 988); delay(80); noTone(PIN_BUZZER); delay(40);
     tone(PIN_BUZZER, 1319); delay(150); noTone(PIN_BUZZER);
 
+    WiFi.mode(WIFI_STA);
+    WiFi.setAutoReconnect(true);
     WiFi.begin(wifi_ssid, wifi_password);
     unsigned long sW = millis();
     while (WiFi.status() != WL_CONNECTED && millis() - sW < 8000) delay(500);
+    lastWifiRetryMs = millis();
 
-    if (WiFi.status() == WL_CONNECTED) {
-        wifiConnected = true;
-        MDNS.begin("mynoupad");
-        DefaultHeaders::Instance().addHeader("Access-Control-Allow-Origin", "*");
-
-        server.on("/", HTTP_GET, [](AsyncWebServerRequest *r) {
-            r->send(200, "text/html", index_html);
-        });
-
-        auto sendMascot = [](AsyncWebServerRequest *r) {
-            AsyncWebServerResponse *res = r->beginResponse(200, "image/svg+xml", mascot_svg);
-            res->addHeader("Cache-Control", "no-cache, must-revalidate");
-            r->send(res);
-        };
-        server.on("/mascot.svg", HTTP_GET, sendMascot);
-        server.on("/favicon.ico", HTTP_GET, sendMascot);
-
-        server.on("/api/status", HTTP_GET, [](AsyncWebServerRequest *r) {
-            r->send(200, "application/json", buildStatusJson());
-        });
-
-        server.on("/get_macro", HTTP_GET, [](AsyncWebServerRequest *r) {
-            if (!r->hasParam("btn")) { r->send(400); return; }
-            String b = r->getParam("btn")->value();
-            bool isC = r->hasParam("mode") && r->getParam("mode")->value() == "combo";
-            String p = isC ? "/combo_" + b + ".txt" : "/macro_" + b + ".txt";
-            if (FFat.exists(p)) r->send(FFat, p, "text/plain"); else r->send(204);
-        });
-
-        server.on("/save", HTTP_POST, [](AsyncWebServerRequest *r) {
-            if (!r->hasParam("btn", true) || !r->hasParam("script", true)) { r->send(400); return; }
-            String b = r->getParam("btn", true)->value();
-            bool isC = r->hasParam("isCombo", true);
-            String p = isC ? "/combo_" + b + ".txt" : "/macro_" + b + ".txt";
-
-            String scriptContent = r->getParam("script", true)->value();
-            scriptContent.trim();
-
-            if (scriptContent.length() == 0) {
-                if (FFat.exists(p)) FFat.remove(p);
-            } else {
-                File f = FFat.open(p, "w");
-                if (f) { f.print(scriptContent); f.close(); }
-            }
-            r->send(200, "application/json", "{\"ok\":true}");
-        });
-
-        server.on("/api/labels", HTTP_POST, [](AsyncWebServerRequest *r) {
-            if (!r->hasParam("key", true)) { r->send(400); return; }
-            String key = r->getParam("key", true)->value();
-            String val = r->hasParam("label", true) ? r->getParam("label", true)->value() : "";
-            key.trim(); val.trim();
-            if (val.length() == 0) labelOverrides.erase(key);
-            else labelOverrides[key] = val;
-            saveLabelsToFFat();
-            r->send(200, "application/json", "{\"ok\":true}");
-        });
-
-        auto handleTrigger = [](AsyncWebServerRequest *r) {
-            String b = r->hasParam("btn") ? r->getParam("btn")->value() : (r->hasParam("btn", true) ? r->getParam("btn", true)->value() : "");
-            if (b.length() == 0) { r->send(400, "application/json", "{\"error\":\"missing btn\"}"); return; }
-            String mode = r->hasParam("mode") ? r->getParam("mode")->value() : (r->hasParam("mode", true) ? r->getParam("mode", true)->value() : "macro");
-            pendingTriggerPath = (mode == "combo") ? ("/combo_" + b + ".txt") : ("/macro_" + b + ".txt");
-            r->send(200, "application/json", "{\"ok\":true,\"queued\":\"" + pendingTriggerPath + "\"}");
-        };
-        server.on("/api/trigger", HTTP_GET, handleTrigger);
-        server.on("/api/trigger", HTTP_POST, handleTrigger);
-
-        auto handleAction = [](AsyncWebServerRequest *r) {
-            String cmd = r->hasParam("cmd") ? r->getParam("cmd")->value() : (r->hasParam("cmd", true) ? r->getParam("cmd", true)->value() : "");
-            if (cmd.length() == 0) { r->send(400, "application/json", "{\"error\":\"missing cmd\"}"); return; }
-            pendingActionCmd = cmd;
-            r->send(200, "application/json", "{\"ok\":true}");
-        };
-        server.on("/api/action", HTTP_GET, handleAction);
-        server.on("/api/action", HTTP_POST, handleAction);
-
-        server.begin();
-        pendingHaSync = true;
-    }
+    // The web server starts even without Wi-Fi; it becomes reachable as soon as
+    // maintainWifi() sees the connection come up.
+    setupWebServer();
+    maintainWifi();
 
     encoder.attachHalfQuad(PIN_ENC_DT, PIN_ENC_CLK);
     pinMode(PIN_ENC_SW, INPUT_PULLUP);
@@ -1083,7 +1205,9 @@ bool readKnobStable() {
 // Main Loop
 // --------------------------------------------------------------------------------------
 void loop() {
-    if (!pythonBridgeActive && attempts_autoStart < MAX_RETRY_AUTO) {
+    maintainWifi();
+
+    if (ENABLE_PC_BRIDGE && ENABLE_BRIDGE_HOTKEY && !pythonBridgeActive && attempts_autoStart < MAX_RETRY_AUTO) {
         unsigned long now = millis();
         if (now - (attempts_autoStart == 0 ? bootTimerTimestamp : lastRetryTimestamp) > (attempts_autoStart == 0 ? 4500 : 20000)) {
             attempts_autoStart++;
@@ -1274,7 +1398,7 @@ void loop() {
         frameCounter++;
         if (vuBarsLevel > 0) vuBarsLevel--;
         if (millis() < timer_ledFlash) pixels.setPixelColor(0, 150, 255, 150);
-        else if (pythonBridgeActive) {
+        else if (pythonBridgeActive || !ENABLE_PC_BRIDGE) {
             if (isMuteActive) pixels.setPixelColor(0, 255, 0, 0);
             else pixels.setPixelColor(0, 0, 180, 255);
         } else {

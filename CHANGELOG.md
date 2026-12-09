@@ -2,6 +2,25 @@
 
 All notable changes to **MynouPAD S3** are documented in this file.
 
+## [7.3.0] - 2026-12-09
+### Added
+- **Build setup**: `platformio.ini` with board, 16 MB partition table (`app3M_fat9M_16MB.csv`) and pinned libraries; firmware moved to `src/`; `MynouPAD.ino` stub for the Arduino IDE.
+- **CI**: GitHub Actions workflow builds the firmware on every push/PR and publishes the binaries as artifacts.
+- **PC volume bridge** (`bridge/sync_volume.py`): now part of the repository, with single-instance guard, `--port`/`--vid`/`--pid` options, default audio device tracking and no crash when the COM port is busy.
+- **Optional features** in `secrets.h`: `ENABLE_HOME_ASSISTANT`, `ENABLE_PC_BRIDGE`, `ENABLE_BRIDGE_HOTKEY`, Web Studio login (`SECRET_WEB_USER`/`SECRET_WEB_PASSWORD`) and `KEYBOARD_LAYOUT`.
+- **Macro warnings**: unrecognised lines are reported as `WARN: n line(s)` on the OLED and in `/api/status`.
+- **README**: parts list, wiring diagrams (key matrix, motor driver), flashing guide, Home Assistant `rest_command` example and troubleshooting.
+
+### Changed
+- **Wi-Fi**: the web server always starts and the pad keeps reconnecting in the background if Wi-Fi is not available at boot.
+- **API hardening**: `/api/trigger`, `/api/action`, `/save` and `/api/labels` are POST-only and require the `X-MynouPAD` header; wildcard CORS removed; key numbers, labels and action names are validated.
+- **Home Assistant calls** use short connect timeouts so an unreachable server doesn't freeze the pad.
+- Hard-coded personal key names removed (set names in MynouPAD Studio instead).
+
+### Fixed
+- Key labels are HTML-escaped in MynouPAD Studio.
+- Saving now reports an error when the FAT partition is missing instead of silently succeeding.
+
 ## [7.2.1] - 2026-11-25
 ### Fixed
 - **Global Mascot Icons & Cache Busting**: Added `/favicon.ico` SVG route, `Cache-Control: no-cache, must-revalidate` headers, `?v=7.2` favicon query strings, and an inline `data:image/svg+xml` `shortcut icon` so browsers always render the Frosted Glass `mascot.svg`.
