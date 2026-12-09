@@ -159,7 +159,7 @@ The first build downloads the toolchain and takes several minutes.
 
 1. Install the **esp32 by Espressif Systems** core, version **3.x** (Boards Manager).
 2. Install these libraries (Library Manager): *Adafruit GFX Library*, *Adafruit SSD1306*, *Adafruit NeoPixel*,
-   *ESP32Encoder*, *ArduinoJson* (**7.x**), *ESP Async WebServer* and *Async TCP* (both by **ESP32Async**).
+   *ESP32Encoder* (**6.x**), *ArduinoJson* (**7.x**), *ESP Async WebServer* and *Async TCP* (both by **ESP32Async**).
 3. Open `MynouPAD.ino` (the folder must be named `MynouPAD`).
 4. **Tools** menu:
 
