@@ -1187,8 +1187,14 @@ bool checkAuth(AsyncWebServerRequest *r) {
     // Basic replies go through our case-sensitive check only (the library's Basic check
     // ignores case). Digest replies use the library, so the password never crosses the
     // network in reusable form; browsers get a Digest challenge.
-    const AsyncWebHeader *hd = r->getHeader("Authorization");
-    if (hd) {
+    const AsyncWebHeader *hd = nullptr;
+    size_t authFields = 0;
+    for (const auto &header : r->getHeaders()) {
+        if (!header.name().equalsIgnoreCase("Authorization")) continue;
+        if (++authFields > 1) break;
+        hd = &header;
+    }
+    if (authFields == 1) {
         String v = hd->value();
         v.trim();
         if (v.length() >= 6 && v.substring(0, 6).equalsIgnoreCase("Basic ")) {
