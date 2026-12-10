@@ -224,15 +224,9 @@ Vibration patterns: short = key/macro · double = combo macro or menu opened · 
 
 ## Writing macros (DuckyScript)
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:b3636c1bb25c283f9c40a5eb202e204d8ff7e94698e8fd5862b8eb65078f872f -->
-
 Write one command per line. Use uppercase for `STRING`, `DELAY`, `REM`, `HA_TOGGLE`, and `HA_SERVICE`.
 Named keys, modifiers, and media commands are case-insensitive. Bare letters preserve case: `a` types
 a lowercase letter, while `A` adds Shift. The text after `STRING` keeps its original case.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 | Command | Example | What it does |
 | :--- | :--- | :--- |
@@ -258,10 +252,6 @@ ENTER
 If a line is not understood (typo, unsupported key) the macro still runs the other lines and the OLED shows
 `Status: WARN: n line(s)`.
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:457a391960a5bc1151a1c444127004bdbfca7f4c74f87ccc79ed12c86fdbc565 -->
-
 **Keyboard layout:** the pad types as a US keyboard by default. With Arduino-ESP32 3.1.0 or later, set
 `KEYBOARD_LAYOUT` in `secrets.h` to match your PC layout (for example, `KeyboardLayout_pt_BR` for
 Brazilian ABNT2). This maps ASCII symbols such as `/ ; : ' "` to the correct keys for that layout.
@@ -269,8 +259,6 @@ Brazilian ABNT2). This maps ASCII symbols such as `/ ; : ' "` to the correct key
 Use ASCII text with `STRING`. Selecting `KeyboardLayout_pt_BR` does not add support for accented
 characters: the UTF-8 bytes of a character such as `é` may be sent as non-printing keys, even if
 the macro reports success. Key combos with letters, digits, and the special keys above work on any layout.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ---
 
@@ -324,16 +312,10 @@ In Home Assistant: click your **profile** (bottom left) → **Security** → **L
 
 ### 3. Home Assistant → Pad
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:75dccb9a963d7641b1cbb9048ac69381e867ecf310cff9631bcf92967c6704e6 -->
-
 Add the following to `configuration.yaml`. If you enable the Studio login, add `username:` and `password:` to each command.
 
 **Warning:** The pad serves Studio and the API over plain HTTP, so Studio credentials cross the network
 unencrypted. Use a Studio login only on a network where you trust every device.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ```yaml
 rest_command:
