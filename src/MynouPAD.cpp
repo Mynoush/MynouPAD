@@ -27,7 +27,9 @@
 #include <ESPAsyncWebServer.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
+#include "mbedtls/base64.h"
 #include <map>
+#include <vector>
 #include "secrets.h"
 #include "config.h"   // hardware: keys, pins and optional modules (override in user_config.h)
 
@@ -54,10 +56,21 @@
 #define SECRET_HA_TOKEN  ""
 #endif
 #ifndef SECRET_WEB_USER
-#define SECRET_WEB_USER  ""
+#define SECRET_WEB_USER  "admin"
 #endif
 #ifndef SECRET_WEB_PASSWORD
 #define SECRET_WEB_PASSWORD ""
+#endif
+// The pad types on your PC, so Studio and the API stay locked until a password is
+// set. Set this to 1 in secrets.h only if you accept that anyone on your network
+// can run keystrokes on your PC.
+#ifndef STUDIO_ALLOW_NO_LOGIN
+#define STUDIO_ALLOW_NO_LOGIN 0
+#endif
+// Studio answers only on its IP and mynoupad.local. If you reach the pad by another
+// name (e.g. one your router gives it), add it here: "mynoupad.lan".
+#ifndef STUDIO_EXTRA_HOST
+#define STUDIO_EXTRA_HOST ""
 #endif
 #define HA_BASE_URL      SECRET_HA_URL
 
@@ -1098,12 +1111,99 @@ void triggerHaptic(int pattern) {
 // --------------------------------------------------------------------------------------
 // Web server helpers
 // --------------------------------------------------------------------------------------
-// Optional HTTP login (SECRET_WEB_USER / SECRET_WEB_PASSWORD). Returns false and
-// asks the browser for credentials when they are missing or wrong.
+// Login user; an empty SECRET_WEB_USER (older secrets.h files) falls back to "admin".
+static const char *studioUser() {
+    return strlen(SECRET_WEB_USER) > 0 ? SECRET_WEB_USER : "admin";
+}
+
+// Only answer requests addressed to this pad (its IP, mynoupad.local or
+// STUDIO_EXTRA_HOST). This stops DNS-rebinding pages, which reach the pad under
+// their own host name.
+bool isAllowedHost(AsyncWebServerRequest *r) {
+    const AsyncWebHeader *hd = r->getHeader("Host");
+    if (!hd) return true;                       // HTTP/1.0 clients send no Host
+    String h = hd->value();
+    h.toLowerCase();
+    int colon = h.indexOf(':');
+    if (colon >= 0) h = h.substring(0, colon);
+    if (h == WiFi.localIP().toString() || h == "mynoupad.local" || h == "mynoupad") return true;
+    String extra = STUDIO_EXTRA_HOST;
+    extra.toLowerCase();
+    return extra.length() > 0 && h == extra;
+}
+
+// Expected "Authorization: Basic <token>" value for the Studio login, built once.
+static const String &expectedBasicToken() {
+    static String token;
+    if (token.length() == 0) {
+        String cred = String(studioUser()) + ":" + SECRET_WEB_PASSWORD;
+        std::vector<unsigned char> buf(4 * ((cred.length() + 2) / 3) + 1);
+        size_t olen = 0;
+        if (mbedtls_base64_encode(buf.data(), buf.size(), &olen,
+                                  (const unsigned char *)cred.c_str(), cred.length()) == 0) {
+            buf[olen] = 0;
+            token = String((const char *)buf.data());
+        }
+    }
+    return token;
+}
+
+// Case-sensitive, constant-time Basic credential check. The web server library's own
+// check compares the Base64 token without regard to case, which accepts wrong passwords.
+static bool basicAuthOk(AsyncWebServerRequest *r) {
+    const AsyncWebHeader *hd = r->getHeader("Authorization");
+    if (!hd) return false;
+    String v = hd->value();
+    v.trim();
+    if (v.length() < 7 || !v.substring(0, 6).equalsIgnoreCase("Basic ")) return false;
+    String got = v.substring(6);
+    got.trim();
+    const String &exp = expectedBasicToken();
+    if (exp.length() == 0 || got.length() != exp.length()) return false;
+    uint8_t diff = 0;
+    for (size_t i = 0; i < exp.length(); i++) diff |= (uint8_t)(got[i] ^ exp[i]);
+    return diff == 0;
+}
+
+// HTTP login (SECRET_WEB_USER / SECRET_WEB_PASSWORD). Without a password the Studio
+// and the API stay locked, unless STUDIO_ALLOW_NO_LOGIN is 1. Returns false and
+// answers the request when access is refused.
 bool checkAuth(AsyncWebServerRequest *r) {
-    if (strlen(SECRET_WEB_USER) == 0) return true;
-    if (r->authenticate(SECRET_WEB_USER, SECRET_WEB_PASSWORD)) return true;
-    r->requestAuthentication();
+    if (!isAllowedHost(r)) {
+        r->send(421, "text/plain; charset=utf-8",
+                "Open the pad by its IP or http://mynoupad.local, or add this name as STUDIO_EXTRA_HOST in src/secrets.h.\n");
+        return false;
+    }
+    if (strlen(SECRET_WEB_PASSWORD) == 0) {
+#if STUDIO_ALLOW_NO_LOGIN
+        return true;
+#else
+        r->send(403, "text/plain; charset=utf-8",
+                "MynouPAD Studio is locked: set SECRET_WEB_PASSWORD in src/secrets.h and flash the pad again.\n"
+                "(Or set STUDIO_ALLOW_NO_LOGIN to 1 to run without a login - not recommended.)\n");
+        return false;
+#endif
+    }
+    // Basic replies go through our case-sensitive check only (the library's Basic check
+    // ignores case). Digest replies use the library, so the password never crosses the
+    // network in reusable form; browsers get a Digest challenge.
+    const AsyncWebHeader *hd = nullptr;
+    size_t authFields = 0;
+    for (const auto &header : r->getHeaders()) {
+        if (!header.name().equalsIgnoreCase("Authorization")) continue;
+        if (++authFields > 1) break;
+        hd = &header;
+    }
+    if (authFields == 1) {
+        String v = hd->value();
+        v.trim();
+        if (v.length() >= 6 && v.substring(0, 6).equalsIgnoreCase("Basic ")) {
+            if (basicAuthOk(r)) return true;
+        } else if (v.length() >= 7 && v.substring(0, 7).equalsIgnoreCase("Digest ")) {
+            if (r->authenticate(studioUser(), SECRET_WEB_PASSWORD, "MynouPAD")) return true;
+        }
+    }
+    r->requestAuthentication(AsyncAuthType::AUTH_DIGEST, "MynouPAD");
     return false;
 }
 
