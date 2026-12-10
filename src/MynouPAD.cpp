@@ -1184,9 +1184,20 @@ bool checkAuth(AsyncWebServerRequest *r) {
         return false;
 #endif
     }
-    if (basicAuthOk(r)) return true;
-    // Basic challenge to match basicAuthOk() (the library's default challenge is Digest).
-    r->requestAuthentication(AsyncAuthType::AUTH_BASIC, "MynouPAD");
+    // Basic replies go through our case-sensitive check only (the library's Basic check
+    // ignores case). Digest replies use the library, so the password never crosses the
+    // network in reusable form; browsers get a Digest challenge.
+    const AsyncWebHeader *hd = r->getHeader("Authorization");
+    if (hd) {
+        String v = hd->value();
+        v.trim();
+        if (v.length() >= 6 && v.substring(0, 6).equalsIgnoreCase("Basic ")) {
+            if (basicAuthOk(r)) return true;
+        } else if (v.length() >= 7 && v.substring(0, 7).equalsIgnoreCase("Digest ")) {
+            if (r->authenticate(studioUser(), SECRET_WEB_PASSWORD, "MynouPAD")) return true;
+        }
+    }
+    r->requestAuthentication(AsyncAuthType::AUTH_DIGEST, "MynouPAD");
     return false;
 }
 

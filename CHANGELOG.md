@@ -6,7 +6,7 @@ All notable changes to **MynouPAD S3** are documented in this file.
 ### Security
 - **Studio login is now required.** Without `SECRET_WEB_PASSWORD`, Studio and the API answer 403 and ask you to set one. `SECRET_WEB_USER` defaults to `admin`. `STUDIO_ALLOW_NO_LOGIN 1` restores the old open behaviour. Home Assistant's `rest_command` needs `username:` / `password:` (see README).
 - The web server only answers requests addressed to the pad's IP, `mynoupad.local`, `mynoupad` or a name set in `STUDIO_EXTRA_HOST` (requests with no `Host` header, from HTTP/1.0 clients, are still accepted). This blocks DNS rebinding from browsers.
-- The login is now checked case-sensitively by the firmware itself. The web server library compared the Base64 credentials ignoring case, so some wrong passwords were accepted. The pad now asks for Basic login only (no Digest); browsers, curl `-u` and Home Assistant's `rest_command` all use Basic.
+- The login is now checked case-sensitively by the firmware itself. The web server library compared the Base64 credentials ignoring case, so some wrong passwords were accepted. Browsers are asked for Digest login, so the password does not cross the network in reusable form; Basic is still accepted for scripts. Use `authentication: digest` in Home Assistant and `curl --digest` to keep the password off the wire.
 
 ## [7.3.0] - 2026-12-09
 ### Added

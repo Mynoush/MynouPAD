@@ -361,14 +361,16 @@ Add the following to `configuration.yaml`, with the Studio login from `secrets.h
 `password:` (replace `admin` if you changed `SECRET_WEB_USER`; keep the password in Home Assistant's
 `secrets.yaml`).
 
-**Warning:** The pad serves Studio and the API over plain HTTP, so Studio credentials cross the network
-unencrypted. Use the pad only on a network where you trust every device.
+**Warning:** The pad serves Studio and the API over plain HTTP. With `authentication: digest` the password
+itself never crosses the network, but the rest of the traffic is unencrypted. Use the pad only on a
+network where you trust every device.
 
 ```yaml
 rest_command:
   mynoupad_key:
     url: "http://mynoupad.local/api/trigger"
     method: post
+    authentication: digest
     username: "admin"
     password: !secret mynoupad_password
     headers:
@@ -378,6 +380,7 @@ rest_command:
   mynoupad_action:
     url: "http://mynoupad.local/api/action"
     method: post
+    authentication: digest
     username: "admin"
     password: !secret mynoupad_password
     headers:
@@ -446,7 +449,7 @@ Parameters are form fields (`application/x-www-form-urlencoded`). Keys are `1`â€
 | GET | `/mascot.svg` | | Mascot icon |
 
 ```bash
-curl -u admin:YOUR_PASSWORD -X POST -H "X-MynouPAD: 1" -d "btn=5&mode=macro" http://mynoupad.local/api/trigger
+curl --digest -u admin:YOUR_PASSWORD -X POST -H "X-MynouPAD: 1" -d "btn=5&mode=macro" http://mynoupad.local/api/trigger
 ```
 
 ---
@@ -455,7 +458,7 @@ curl -u admin:YOUR_PASSWORD -X POST -H "X-MynouPAD: 1" -d "btn=5&mode=macro" htt
 
 The pad types on your PC, so anyone who can reach its web page can type on your PC.
 
-- Studio and the API stay locked until you set `SECRET_WEB_PASSWORD`. The login travels over plain HTTP, so use the pad only on a network where you trust every device.
+- Studio and the API stay locked until you set `SECRET_WEB_PASSWORD`. Browsers log in with Digest, so the password is not sent in reusable form. Basic login (plain `curl -u`, Home Assistant without `authentication: digest`) still works but sends the password readable on the network. Traffic is plain HTTP either way, so use the pad only on a network where you trust every device.
 - The pad only answers requests addressed to its IP, `mynoupad.local`, `mynoupad` or `STUDIO_EXTRA_HOST` (and old HTTP/1.0 clients that send no host), which blocks DNS-rebinding pages in browsers.
 - The `X-MynouPAD` header requirement stops other websites open in your browser from triggering macros.
 - Don't expose the pad to the internet (no port forwarding). Use Home Assistant's remote access instead.
