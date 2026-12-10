@@ -57,7 +57,7 @@ def obter_controle_volume():
         )
         dispositivo = enumerador.GetDefaultAudioEndpoint(0, 1)  # eRender, eMultimedia
         interface = dispositivo.Activate(IAudioEndpointVolume._iid_, comtypes.CLSCTX_ALL, None)
-        return ctypes.cast(interface, ctypes.POINTER(IAudioEndpointVolume))
+        return interface.QueryInterface(IAudioEndpointVolume)
     except Exception:
         return None
 

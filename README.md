@@ -224,7 +224,14 @@ Vibration patterns: short = key/macro · double = combo macro or menu opened · 
 
 ## Writing macros (DuckyScript)
 
-One command per line. Commands are not case-sensitive (except the text after `STRING`).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:648e516ca0793dcc5935b5d25de0c68b7c2b5abd85f842cadf70d526833593a1 -->
+
+Write one command per line. Use uppercase for `STRING`, `DELAY`, `REM`, `HA_TOGGLE`, and `HA_SERVICE`.
+Key names, modifiers, and media commands are case-insensitive. The text after `STRING` keeps its original case.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Command | Example | What it does |
 | :--- | :--- | :--- |
@@ -251,7 +258,7 @@ If a line is not understood (typo, unsupported key) the macro still runs the oth
 `Status: WARN: n line(s)`.
 
 **Keyboard layout:** the pad types as a US keyboard by default. If your PC uses another layout (e.g. Brazilian
-ABNT2), symbols such as `/ ; : ' "` and accented letters in `STRING` come out wrong. On core 3.x you can set
+ABNT2), symbols such as `/ ; : ' "` and accented letters in `STRING` come out wrong. With Arduino-ESP32 3.1.0 or later, you can set
 `KEYBOARD_LAYOUT` in `secrets.h` (e.g. `KeyboardLayout_pt_BR`). Key combos with letters, digits and the special
 keys above work on any layout.
 
@@ -307,7 +314,16 @@ In Home Assistant: click your **profile** (bottom left) → **Security** → **L
 
 ### 3. Home Assistant → Pad
 
-Add to `configuration.yaml` (if you set a Web Studio login, add `username:` and `password:` to each command):
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:75dccb9a963d7641b1cbb9048ac69381e867ecf310cff9631bcf92967c6704e6 -->
+
+Add the following to `configuration.yaml`. If you enable the Studio login, add `username:` and `password:` to each command.
+
+**Warning:** The pad serves Studio and the API over plain HTTP, so Studio credentials cross the network
+unencrypted. Use a Studio login only on a network where you trust every device.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ```yaml
 rest_command:
@@ -366,7 +382,7 @@ Parameters are form fields (`application/x-www-form-urlencoded`). Keys are `1`�
 | GET | `/` | | MynouPAD Studio |
 | GET | `/api/status` | | Telemetry, flash usage, stored macros and labels (JSON) |
 | GET | `/get_macro` | `btn`, `mode` | Read a macro (204 if empty) |
-| POST | `/save` | `btn`, `script`, `isCombo` (optional) | Save a macro; an empty `script` deletes it |
+| POST | `/save` | `btn`, `script`, `isCombo` (optional) | Omit the `isCombo` form field for normal macros; include it with any value for combo macros (the value is ignored). An empty `script` deletes the selected macro. |
 | POST | `/api/labels` | `key` (`macro_5`/`combo_5`), `label` | Set a key name (max 20 chars; empty removes) |
 | POST | `/api/trigger` | `btn`, `mode` | Run a stored macro |
 | POST | `/api/action` | `cmd` = `mute`, `vol_up`, `vol_down`, `beep` | Media key or beep |
@@ -382,7 +398,7 @@ curl -X POST -H "X-MynouPAD: 1" -d "btn=5&mode=macro" http://mynoupad.local/api/
 
 The pad types on your PC, so anyone who can reach its web page can type on your PC.
 
-- Set `SECRET_WEB_USER` / `SECRET_WEB_PASSWORD` if other people use your network.
+- Use `SECRET_WEB_USER` / `SECRET_WEB_PASSWORD` only on a network where you trust every device; the login travels over plain HTTP.
 - The `X-MynouPAD` header requirement stops other websites open in your browser from triggering macros.
 - Don't expose the pad to the internet (no port forwarding). Use Home Assistant's remote access instead.
 - `secrets.h` holds your Wi-Fi password and Home Assistant token — never commit it.

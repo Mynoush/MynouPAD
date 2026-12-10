@@ -383,7 +383,7 @@ textarea.editor{
       </div>
       <div class="field">
         <label for="label-input">Nome Amigável (OLED + Painel)</label>
-        <input id="label-input" class="input" maxlength="20" placeholder="Ex: Alternar Monitor">
+        <input id="label-input" class="input" placeholder="Ex: Alternar Monitor">
       </div>
       <div class="field">
         <label>Inserir Comando Rápido</label>
@@ -516,6 +516,10 @@ async function sendAction(cmd){
   await apiPost('/api/action',{cmd});
   setTimeout(fetchStatus,250);
 }
+document.getElementById('label-input').addEventListener('input', ({target}) => {
+  const chars = Array.from(target.value);
+  if (chars.length > 20) target.value = chars.slice(0, 20).join('');
+});
 window.onload=async()=>{ await fetchStatus(); await loadEditor(); setInterval(fetchStatus,3000); };
 </script>
 </body>
@@ -525,6 +529,31 @@ window.onload=async()=>{ await fetchStatus(); await loadEditor(); setInterval(fe
 // --------------------------------------------------------------------------------------
 // Friendly Labels & Flash Persistence
 // --------------------------------------------------------------------------------------
+// Return the byte length of the first 20 complete Unicode code points.
+static size_t labelPrefixBytes(const String& label) {
+    size_t offset = 0;
+    for (size_t chars = 0; chars < LABEL_MAX_LEN && offset < label.length(); ++chars) {
+        const uint8_t lead = label[offset];
+        size_t width;
+        if (lead < 0x80) width = 1;
+        else if (lead >= 0xC2 && lead <= 0xDF) width = 2;
+        else if (lead >= 0xE0 && lead <= 0xEF) width = 3;
+        else if (lead >= 0xF0 && lead <= 0xF4) width = 4;
+        else break;
+        if (width > label.length() - offset) break;
+
+        for (size_t i = 1; i < width; ++i) {
+            const uint8_t next = label[offset + i];
+            if (next < 0x80 || next > 0xBF) return offset;
+            // Exclude overlong encodings, surrogates and values above U+10FFFF.
+            if (i == 1 && ((lead == 0xE0 && next < 0xA0) || (lead == 0xED && next >= 0xA0) ||
+                           (lead == 0xF0 && next < 0x90) || (lead == 0xF4 && next > 0x8F))) return offset;
+        }
+        offset += width;
+    }
+    return offset;
+}
+
 void loadLabelsFromFFat() {
     labelOverrides.clear();
     if (!ffAtMounted || !FFat.exists("/labels.json")) return;
@@ -1089,7 +1118,8 @@ void setupWebServer() {
         key.trim(); val.trim();
         bool keyOk = (key.startsWith("macro_") || key.startsWith("combo_")) && isValidKey(key.substring(6));
         if (!keyOk) { r->send(400); return; }
-        if (val.length() > LABEL_MAX_LEN) val = val.substring(0, LABEL_MAX_LEN);
+        const size_t prefixBytes = labelPrefixBytes(val);
+        if (prefixBytes < val.length()) val = val.substring(0, prefixBytes);
         if (val.length() == 0) labelOverrides.erase(key);
         else labelOverrides[key] = val;
         saveLabelsToFFat();
