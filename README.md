@@ -359,7 +359,8 @@ In Home Assistant: click your **profile** (bottom left) → **Security** → **L
 
 Add the following to `configuration.yaml`, with the Studio login from `secrets.h` in `username:` and
 `password:` (replace `admin` if you changed `SECRET_WEB_USER`; keep the password in Home Assistant's
-`secrets.yaml`).
+`secrets.yaml`). If your Home Assistant version rejects `authentication: digest`, remove that line:
+it then logs in with Basic, which sends the password readable on the network.
 
 **Warning:** The pad serves Studio and the API over plain HTTP. With `authentication: digest` the password
 itself never crosses the network, but the rest of the traffic is unencrypted. Use the pad only on a
@@ -458,7 +459,7 @@ curl --digest -u admin:YOUR_PASSWORD -X POST -H "X-MynouPAD: 1" -d "btn=5&mode=m
 
 The pad types on your PC, so anyone who can reach its web page can type on your PC.
 
-- Studio and the API stay locked until you set `SECRET_WEB_PASSWORD`. Browsers log in with Digest, so the password is not sent in reusable form. Basic login (plain `curl -u`, Home Assistant without `authentication: digest`) still works but sends the password readable on the network. Traffic is plain HTTP either way, so use the pad only on a network where you trust every device.
+- Studio and the API stay locked until you set `SECRET_WEB_PASSWORD`. Browsers log in with Digest, so the password is not sent in reusable form. Basic login (plain `curl -u`, Home Assistant without `authentication: digest`) still works but sends the password readable on the network. Traffic is plain HTTP either way, and a device that captures a request can send it again to repeat that macro, so use the pad only on a network where you trust every device.
 - The pad only answers requests addressed to its IP, `mynoupad.local`, `mynoupad` or `STUDIO_EXTRA_HOST` (and old HTTP/1.0 clients that send no host), which blocks DNS-rebinding pages in browsers.
 - The `X-MynouPAD` header requirement stops other websites open in your browser from triggering macros.
 - Don't expose the pad to the internet (no port forwarding). Use Home Assistant's remote access instead.
