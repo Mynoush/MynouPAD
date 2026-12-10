@@ -1,0 +1,27 @@
+// Copy this file to src/user_config.h (ignored by git) and keep only the lines you
+// need. Anything you don't define uses the default from src/config.h.
+#pragma once
+
+// ---- Example 1: no OLED, no motor, no buzzer (keys + knob only)
+// #define HAS_OLED   0
+// #define HAS_MOTOR  0
+// #define HAS_BUZZER 0
+
+// ---- Example 2: 4 columns x 3 rows matrix (12 keys)
+// #define MATRIX_ROWS 3
+// #define MATRIX_COLS 4
+// #define MATRIX_ROW_PINS { 7, 6, 5 }          // top -> bottom
+// #define MATRIX_COL_PINS { 15, 16, 17, 11 }   // left -> right
+
+// ---- Example 3: 6 keys wired directly (each key: GPIO <-> GND, no diodes)
+// #define KEY_WIRING         KEY_WIRING_DIRECT
+// #define DIRECT_KEY_PINS    { 5, 6, 7, 15, 16, 17 }  // key 1, key 2, ...
+// #define DIRECT_LAYOUT_COLS 3
+
+// ---- Example 4: no encoder (no volume knob, combo layer or menu)
+// #define HAS_ENCODER 0
+
+// ---- Different pins / board revision
+// #define PIN_NEO_RGB   38    // ESP32-S3-DevKitC-1 v1.1
+// #define OLED_I2C_ADDR 0x3D
+// #define ENCODER_REVERSE 1   // knob turns the wrong way

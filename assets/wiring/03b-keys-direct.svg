@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="430" viewBox="0 0 880 430">
+<rect width="880" height="430" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+<text x="28" y="44" font-family="Helvetica, Arial, sans-serif" font-size="24" text-anchor="start" font-weight="bold" fill="#111827">3b · Keys: 6 keys wired directly (alternative)</text>
+<rect x="635" y="22" width="217" height="28" rx="14" fill="#009E73" stroke="none" stroke-width="2"/>
+<text x="743.5" y="41" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">REQUIRED · pick 3 or 3b</text>
+<text x="28" y="72" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#4b5563">KEY_WIRING_DIRECT · DIRECT_KEY_PINS · DIRECT_LAYOUT_COLS — simplest: no diodes, one GPIO per key</text>
+<rect x="28" y="372" width="824" height="38" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+<text x="44" y="397" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#065f46">✓ Check: with no macros saved, keys 1–9 type their own digit (keys 10+: use ▶ Test in the Studio).</text>
+<path d="M60,120 L60,340" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M60,120 L60,340" fill="none" stroke="#1f2937" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6"/>
+<rect x="48" y="92" width="83" height="28" rx="14" fill="#1f2937" stroke="none" stroke-width="2"/>
+<text x="89.5" y="111" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">GND bus</text>
+<rect x="118.0" y="128.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<rect x="132.0" y="142.0" width="36" height="36" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="150" y="167" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="bold" fill="#374151">1</text>
+<path d="M128,182 L128,204 L60,204" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M128,182 L128,204 L60,204" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<circle cx="60" cy="204" r="5" fill="#1f2937" stroke="#fff" stroke-width="2"/>
+<path d="M172,138 L210,138" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M172,138 L210,138" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="128" cy="182" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<circle cx="172" cy="138" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<rect x="210" y="124" width="61" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
+<text x="240.5" y="143" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">GPIO5</text>
+<rect x="308.0" y="128.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<rect x="322.0" y="142.0" width="36" height="36" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="340" y="167" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="bold" fill="#374151">2</text>
+<path d="M318,182 L318,204 L60,204" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M318,182 L318,204 L60,204" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<circle cx="60" cy="204" r="5" fill="#1f2937" stroke="#fff" stroke-width="2"/>
+<path d="M362,138 L400,138" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M362,138 L400,138" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="318" cy="182" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<circle cx="362" cy="138" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<rect x="400" y="124" width="61" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
+<text x="430.5" y="143" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">GPIO6</text>
+<rect x="498.0" y="128.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<rect x="512.0" y="142.0" width="36" height="36" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="530" y="167" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="bold" fill="#374151">3</text>
+<path d="M508,182 L508,204 L60,204" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M508,182 L508,204 L60,204" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<circle cx="60" cy="204" r="5" fill="#1f2937" stroke="#fff" stroke-width="2"/>
+<path d="M552,138 L590,138" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M552,138 L590,138" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="508" cy="182" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<circle cx="552" cy="138" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<rect x="590" y="124" width="61" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
+<text x="620.5" y="143" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">GPIO7</text>
+<rect x="118.0" y="248.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<rect x="132.0" y="262.0" width="36" height="36" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="150" y="287" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="bold" fill="#374151">4</text>
+<path d="M128,302 L128,324 L60,324" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M128,302 L128,324 L60,324" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<circle cx="60" cy="324" r="5" fill="#1f2937" stroke="#fff" stroke-width="2"/>
+<path d="M172,258 L210,258" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M172,258 L210,258" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="128" cy="302" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<circle cx="172" cy="258" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<rect x="210" y="244" width="70" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
+<text x="245.0" y="263" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">GPIO15</text>
+<rect x="308.0" y="248.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<rect x="322.0" y="262.0" width="36" height="36" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="340" y="287" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="bold" fill="#374151">5</text>
+<path d="M318,302 L318,324 L60,324" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M318,302 L318,324 L60,324" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<circle cx="60" cy="324" r="5" fill="#1f2937" stroke="#fff" stroke-width="2"/>
+<path d="M362,258 L400,258" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M362,258 L400,258" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="318" cy="302" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<circle cx="362" cy="258" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<rect x="400" y="244" width="70" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
+<text x="435.0" y="263" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">GPIO16</text>
+<rect x="498.0" y="248.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+<rect x="512.0" y="262.0" width="36" height="36" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
+<text x="530" y="287" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="bold" fill="#374151">6</text>
+<path d="M508,302 L508,324 L60,324" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M508,302 L508,324 L60,324" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<circle cx="60" cy="324" r="5" fill="#1f2937" stroke="#fff" stroke-width="2"/>
+<path d="M552,258 L590,258" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M552,258 L590,258" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="508" cy="302" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<circle cx="552" cy="258" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<rect x="590" y="244" width="70" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
+<text x="625.0" y="263" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">GPIO17</text>
+</svg>
