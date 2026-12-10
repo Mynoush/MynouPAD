@@ -69,7 +69,8 @@ cd MynouPAD
 cp src/secrets.h.example src/secrets.h      # Windows: copy src\secrets.h.example src\secrets.h
 ```
 
-Edit `src/secrets.h` and fill in your Wi-Fi name and password (a 2.4 GHz network). Turn off
+Edit `src/secrets.h`: fill in your Wi-Fi name and password (a 2.4 GHz network) and set
+`SECRET_WEB_PASSWORD` (the Studio login; without it Studio stays locked). Turn off
 `ENABLE_HOME_ASSISTANT` and `ENABLE_PC_BRIDGE` if you don't want them. `secrets.h` is never committed.
 
 **b. Build and upload.** Pick one of the two options.
@@ -118,7 +119,8 @@ If the upload fails, hold **BOOT**, tap **RST**, release **BOOT** and try again.
 - The PC detects a new keyboard.
 - The serial monitor prints `Wi-Fi connected: 192.168.x.x`. Open it with `pio device monitor`, or the Serial
   Monitor in the Arduino IDE at 115200 baud.
-- That address, or **`http://mynoupad.local`**, opens MynouPAD Studio.
+- That address, or **`http://mynoupad.local`**, opens MynouPAD Studio. Log in with `SECRET_WEB_USER` /
+  `SECRET_WEB_PASSWORD` (a "Studio is locked" page means the password is still empty).
 
 > The binaries attached to the CI runs (Actions → Build) are only build checks. They contain placeholder
 > Wi-Fi settings, so build the firmware yourself.
@@ -356,7 +358,8 @@ In Home Assistant: click your **profile** (bottom left) → **Security** → **L
 ### 3. Home Assistant → Pad
 
 Add the following to `configuration.yaml`, with the Studio login from `secrets.h` in `username:` and
-`password:` (keep the password in Home Assistant's `secrets.yaml`).
+`password:` (replace `admin` if you changed `SECRET_WEB_USER`; keep the password in Home Assistant's
+`secrets.yaml`).
 
 **Warning:** The pad serves Studio and the API over plain HTTP, so Studio credentials cross the network
 unencrypted. Use the pad only on a network where you trust every device.
@@ -406,7 +409,8 @@ data:
 | `ENABLE_PC_BRIDGE` | `1` | `0` = no PC bridge; the OLED shows "Pronto" + IP |
 | `ENABLE_BRIDGE_HOTKEY` | `0` | legacy: send `CTRL+ALT+SHIFT+M` after boot to launch the bridge |
 | `SECRET_WEB_USER` / `SECRET_WEB_PASSWORD` | `admin` / empty | login for MynouPAD Studio and the API. **Required**: without a password, Studio and the API stay locked |
-| `STUDIO_ALLOW_NO_LOGIN` | `0` | `1` runs Studio without a login (anyone on your network can type on your PC) |
+| `STUDIO_ALLOW_NO_LOGIN` | `0` | `1` runs Studio **and the API** without a login when `SECRET_WEB_PASSWORD` is empty (anyone on your network can type on your PC). Has no effect once a password is set |
+| `STUDIO_EXTRA_HOST` | empty | another name the pad answers to besides its IP and `mynoupad.local`, e.g. `mynoupad.lan` |
 | `KEYBOARD_LAYOUT` | US | layout used by `STRING`, e.g. `KeyboardLayout_pt_BR` |
 
 **`src/user_config.h`** holds your hardware. The defaults are in `src/config.h`:
@@ -452,7 +456,7 @@ curl -u admin:YOUR_PASSWORD -X POST -H "X-MynouPAD: 1" -d "btn=5&mode=macro" htt
 The pad types on your PC, so anyone who can reach its web page can type on your PC.
 
 - Studio and the API stay locked until you set `SECRET_WEB_PASSWORD`. The login travels over plain HTTP, so use the pad only on a network where you trust every device.
-- The pad only answers requests addressed to its IP or `mynoupad.local`, which blocks DNS-rebinding pages.
+- The pad only answers requests addressed to its IP, `mynoupad.local`, `mynoupad` or `STUDIO_EXTRA_HOST` (and old HTTP/1.0 clients that send no host), which blocks DNS-rebinding pages in browsers.
 - The `X-MynouPAD` header requirement stops other websites open in your browser from triggering macros.
 - Don't expose the pad to the internet (no port forwarding). Use Home Assistant's remote access instead.
 - `secrets.h` holds your Wi-Fi password and Home Assistant token — never commit it.

@@ -27,6 +27,7 @@
 #include <ESPAsyncWebServer.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
+#include "mbedtls/base64.h"
 #include <map>
 #include "secrets.h"
 #include "config.h"   // hardware: keys, pins and optional modules (override in user_config.h)
@@ -64,6 +65,11 @@
 // can run keystrokes on your PC.
 #ifndef STUDIO_ALLOW_NO_LOGIN
 #define STUDIO_ALLOW_NO_LOGIN 0
+#endif
+// Studio answers only on its IP and mynoupad.local. If you reach the pad by another
+// name (e.g. one your router gives it), add it here: "mynoupad.lan".
+#ifndef STUDIO_EXTRA_HOST
+#define STUDIO_EXTRA_HOST ""
 #endif
 #define HA_BASE_URL      SECRET_HA_URL
 
@@ -1109,8 +1115,9 @@ static const char *studioUser() {
     return strlen(SECRET_WEB_USER) > 0 ? SECRET_WEB_USER : "admin";
 }
 
-// Only answer requests addressed to this pad (its IP or mynoupad.local). This stops
-// DNS-rebinding pages, which reach the pad under their own host name.
+// Only answer requests addressed to this pad (its IP, mynoupad.local or
+// STUDIO_EXTRA_HOST). This stops DNS-rebinding pages, which reach the pad under
+// their own host name.
 bool isAllowedHost(AsyncWebServerRequest *r) {
     const AsyncWebHeader *hd = r->getHeader("Host");
     if (!hd) return true;                       // HTTP/1.0 clients send no Host
@@ -1118,7 +1125,45 @@ bool isAllowedHost(AsyncWebServerRequest *r) {
     h.toLowerCase();
     int colon = h.indexOf(':');
     if (colon >= 0) h = h.substring(0, colon);
-    return h == WiFi.localIP().toString() || h == "mynoupad.local" || h == "mynoupad";
+    if (h == WiFi.localIP().toString() || h == "mynoupad.local" || h == "mynoupad") return true;
+    String extra = STUDIO_EXTRA_HOST;
+    extra.toLowerCase();
+    return extra.length() > 0 && h == extra;
+}
+
+// Expected "Authorization: Basic <token>" value for the Studio login, built once.
+static const String &expectedBasicToken() {
+    static String token;
+    static bool built = false;
+    if (!built) {
+        built = true;
+        String cred = String(studioUser()) + ":" + SECRET_WEB_PASSWORD;
+        unsigned char buf[512];
+        size_t olen = 0;
+        if (mbedtls_base64_encode(buf, sizeof(buf) - 1, &olen,
+                                  (const unsigned char *)cred.c_str(), cred.length()) == 0) {
+            buf[olen] = 0;
+            token = String((const char *)buf);
+        }
+    }
+    return token;
+}
+
+// Case-sensitive, constant-time Basic credential check. The web server library's own
+// check compares the Base64 token without regard to case, which accepts wrong passwords.
+static bool basicAuthOk(AsyncWebServerRequest *r) {
+    const AsyncWebHeader *hd = r->getHeader("Authorization");
+    if (!hd) return false;
+    String v = hd->value();
+    v.trim();
+    if (v.length() < 7 || !v.substring(0, 6).equalsIgnoreCase("Basic ")) return false;
+    String got = v.substring(6);
+    got.trim();
+    const String &exp = expectedBasicToken();
+    if (exp.length() == 0 || got.length() != exp.length()) return false;
+    uint8_t diff = 0;
+    for (size_t i = 0; i < exp.length(); i++) diff |= (uint8_t)(got[i] ^ exp[i]);
+    return diff == 0;
 }
 
 // HTTP login (SECRET_WEB_USER / SECRET_WEB_PASSWORD). Without a password the Studio
@@ -1126,7 +1171,8 @@ bool isAllowedHost(AsyncWebServerRequest *r) {
 // answers the request when access is refused.
 bool checkAuth(AsyncWebServerRequest *r) {
     if (!isAllowedHost(r)) {
-        r->send(421, "text/plain", "Misdirected request");
+        r->send(421, "text/plain; charset=utf-8",
+                "Open the pad by its IP or http://mynoupad.local, or add this name as STUDIO_EXTRA_HOST in src/secrets.h.\n");
         return false;
     }
     if (strlen(SECRET_WEB_PASSWORD) == 0) {
@@ -1139,7 +1185,7 @@ bool checkAuth(AsyncWebServerRequest *r) {
         return false;
 #endif
     }
-    if (r->authenticate(studioUser(), SECRET_WEB_PASSWORD)) return true;
+    if (basicAuthOk(r)) return true;
     r->requestAuthentication();
     return false;
 }
