@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="430" viewBox="0 0 880 430">
 <rect width="880" height="430" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
 <text x="28" y="44" font-family="Helvetica, Arial, sans-serif" font-size="24" text-anchor="start" font-weight="bold" fill="#111827">3b · Keys: 6 keys wired directly (alternative)</text>
-<rect x="765" y="22" width="87" height="28" rx="14" fill="#009E73" stroke="none" stroke-width="2"/>
-<text x="808.5" y="41" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">REQUIRED</text>
+<rect x="635" y="22" width="217" height="28" rx="14" fill="#009E73" stroke="none" stroke-width="2"/>
+<text x="743.5" y="41" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">REQUIRED · pick 3 or 3b</text>
 <text x="28" y="72" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#4b5563">KEY_WIRING_DIRECT · DIRECT_KEY_PINS · DIRECT_LAYOUT_COLS — simplest: no diodes, one GPIO per key</text>
 <rect x="28" y="372" width="824" height="38" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
-<text x="44" y="397" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#065f46">✓ Check: each key types its own number before you save any macro.</text>
+<text x="44" y="397" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#065f46">✓ Check: with no macros saved, keys 1–9 type their own digit (keys 10+: use ▶ Test in the Studio).</text>
 <path d="M60,120 L60,340" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M60,120 L60,340" fill="none" stroke="#1f2937" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6"/>
 <rect x="48" y="92" width="83" height="28" rx="14" fill="#1f2937" stroke="none" stroke-width="2"/>

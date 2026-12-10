@@ -14,13 +14,13 @@
 <circle cx="196" cy="225" r="7" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <text x="214" y="248" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="start" font-weight="bold" fill="#111827">−</text>
 <path d="M196,175 L330,175" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M196,175 L330,175" fill="none" stroke="#E69F00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M196,175 L330,175" fill="none" stroke="#8C510A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="330" y="165" width="90" height="20" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
 <text x="375" y="158" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#111827">100 Ω</text>
 <path d="M420,175 L560,175" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M420,175 L560,175" fill="none" stroke="#E69F00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="560" y="161" width="73" height="28" rx="14" fill="#E69F00" stroke="none" stroke-width="2"/>
-<text x="596.5" y="180" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#111827">GPIO10</text>
+<path d="M420,175 L560,175" fill="none" stroke="#8C510A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="560" y="161" width="73" height="28" rx="14" fill="#8C510A" stroke="none" stroke-width="2"/>
+<text x="596.5" y="180" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">GPIO10</text>
 <path d="M196,225 L560,225" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M196,225 L560,225" fill="none" stroke="#1f2937" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6"/>
 <rect x="560" y="211" width="83" height="28" rx="14" fill="#1f2937" stroke="none" stroke-width="2"/>

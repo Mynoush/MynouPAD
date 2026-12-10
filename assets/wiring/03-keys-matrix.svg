@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="720" viewBox="0 0 880 720">
 <rect width="880" height="720" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
 <text x="28" y="44" font-family="Helvetica, Arial, sans-serif" font-size="24" text-anchor="start" font-weight="bold" fill="#111827">3 · Keys: 3×3 matrix</text>
-<rect x="765" y="22" width="87" height="28" rx="14" fill="#009E73" stroke="none" stroke-width="2"/>
-<text x="808.5" y="41" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">REQUIRED</text>
+<rect x="635" y="22" width="217" height="28" rx="14" fill="#009E73" stroke="none" stroke-width="2"/>
+<text x="743.5" y="41" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">REQUIRED · pick 3 or 3b</text>
 <text x="28" y="72" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#4b5563">KEY_WIRING_MATRIX · MATRIX_ROWS / MATRIX_COLS / MATRIX_ROW_PINS / MATRIX_COL_PINS</text>
 <rect x="28" y="662" width="824" height="38" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
-<text x="44" y="687" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#065f46">✓ Check: each key types its own number (1, 2, 3…) before you save any macro.</text>
-<path d="M50,242 L370,242" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M50,242 L370,242" fill="none" stroke="#D55E00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="378" y="228" width="138" height="28" rx="14" fill="#D55E00" stroke="none" stroke-width="2"/>
-<text x="447.0" y="247" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">ROW 1 → GPIO7</text>
+<text x="44" y="687" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#065f46">✓ Check: with no macros saved, keys 1–9 type their own digit (keys 10+: use ▶ Test in the Studio).</text>
+<path d="M58,242 L370,242" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58,242 L370,242" fill="none" stroke="#E69F00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="378" y="228" width="157" height="28" rx="14" fill="#E69F00" stroke="none" stroke-width="2"/>
+<text x="456.5" y="247" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#111827">TOP ROW → GPIO7</text>
 <rect x="78.0" y="158.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
 <rect x="92.0" y="172.0" width="36" height="36" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
 <text x="110" y="197" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="bold" fill="#374151">7</text>
@@ -17,12 +17,12 @@
 <path d="M58,168 L88,168" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="58" cy="168" r="5" fill="#0072B2" stroke="#fff" stroke-width="2"/>
 <path d="M132,212 L132,220" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M132,212 L132,220" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M132,212 L132,220" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M132,236 L132,242" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M132,236 L132,242" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M132,236 L132,242" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M124,221.0 L140,221.0 L132,234.0 Z" fill="#111827"/>
 <line x1="124" y1="236.0" x2="140" y2="236.0" stroke="#111827" stroke-width="3.5"/>
-<circle cx="132" cy="242" r="5" fill="#D55E00" stroke="#fff" stroke-width="2"/>
+<circle cx="132" cy="242" r="5" fill="#E69F00" stroke="#fff" stroke-width="2"/>
 <circle cx="88" cy="168" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <circle cx="132" cy="212" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <rect x="188.0" y="158.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
@@ -32,12 +32,12 @@
 <path d="M168,168 L198,168" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="168" cy="168" r="5" fill="#0072B2" stroke="#fff" stroke-width="2"/>
 <path d="M242,212 L242,220" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M242,212 L242,220" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M242,212 L242,220" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M242,236 L242,242" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M242,236 L242,242" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M242,236 L242,242" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M234,221.0 L250,221.0 L242,234.0 Z" fill="#111827"/>
 <line x1="234" y1="236.0" x2="250" y2="236.0" stroke="#111827" stroke-width="3.5"/>
-<circle cx="242" cy="242" r="5" fill="#D55E00" stroke="#fff" stroke-width="2"/>
+<circle cx="242" cy="242" r="5" fill="#E69F00" stroke="#fff" stroke-width="2"/>
 <circle cx="198" cy="168" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <circle cx="242" cy="212" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <rect x="298.0" y="158.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
@@ -47,18 +47,18 @@
 <path d="M278,168 L308,168" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="278" cy="168" r="5" fill="#0072B2" stroke="#fff" stroke-width="2"/>
 <path d="M352,212 L352,220" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M352,212 L352,220" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352,212 L352,220" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M352,236 L352,242" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M352,236 L352,242" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352,236 L352,242" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M344,221.0 L360,221.0 L352,234.0 Z" fill="#111827"/>
 <line x1="344" y1="236.0" x2="360" y2="236.0" stroke="#111827" stroke-width="3.5"/>
-<circle cx="352" cy="242" r="5" fill="#D55E00" stroke="#fff" stroke-width="2"/>
+<circle cx="352" cy="242" r="5" fill="#E69F00" stroke="#fff" stroke-width="2"/>
 <circle cx="308" cy="168" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <circle cx="352" cy="212" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
-<path d="M50,352 L370,352" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M50,352 L370,352" fill="none" stroke="#D55E00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="378" y="338" width="138" height="28" rx="14" fill="#D55E00" stroke="none" stroke-width="2"/>
-<text x="447.0" y="357" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">ROW 2 → GPIO6</text>
+<path d="M58,352 L370,352" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58,352 L370,352" fill="none" stroke="#E69F00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="378" y="338" width="138" height="28" rx="14" fill="#E69F00" stroke="none" stroke-width="2"/>
+<text x="447.0" y="357" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#111827">ROW 2 → GPIO6</text>
 <rect x="78.0" y="268.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
 <rect x="92.0" y="282.0" width="36" height="36" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
 <text x="110" y="307" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="bold" fill="#374151">4</text>
@@ -66,12 +66,12 @@
 <path d="M58,278 L88,278" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="58" cy="278" r="5" fill="#0072B2" stroke="#fff" stroke-width="2"/>
 <path d="M132,322 L132,330" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M132,322 L132,330" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M132,322 L132,330" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M132,346 L132,352" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M132,346 L132,352" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M132,346 L132,352" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M124,331.0 L140,331.0 L132,344.0 Z" fill="#111827"/>
 <line x1="124" y1="346.0" x2="140" y2="346.0" stroke="#111827" stroke-width="3.5"/>
-<circle cx="132" cy="352" r="5" fill="#D55E00" stroke="#fff" stroke-width="2"/>
+<circle cx="132" cy="352" r="5" fill="#E69F00" stroke="#fff" stroke-width="2"/>
 <circle cx="88" cy="278" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <circle cx="132" cy="322" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <rect x="188.0" y="268.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
@@ -81,12 +81,12 @@
 <path d="M168,278 L198,278" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="168" cy="278" r="5" fill="#0072B2" stroke="#fff" stroke-width="2"/>
 <path d="M242,322 L242,330" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M242,322 L242,330" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M242,322 L242,330" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M242,346 L242,352" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M242,346 L242,352" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M242,346 L242,352" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M234,331.0 L250,331.0 L242,344.0 Z" fill="#111827"/>
 <line x1="234" y1="346.0" x2="250" y2="346.0" stroke="#111827" stroke-width="3.5"/>
-<circle cx="242" cy="352" r="5" fill="#D55E00" stroke="#fff" stroke-width="2"/>
+<circle cx="242" cy="352" r="5" fill="#E69F00" stroke="#fff" stroke-width="2"/>
 <circle cx="198" cy="278" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <circle cx="242" cy="322" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <rect x="298.0" y="268.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
@@ -96,18 +96,18 @@
 <path d="M278,278 L308,278" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="278" cy="278" r="5" fill="#0072B2" stroke="#fff" stroke-width="2"/>
 <path d="M352,322 L352,330" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M352,322 L352,330" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352,322 L352,330" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M352,346 L352,352" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M352,346 L352,352" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352,346 L352,352" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M344,331.0 L360,331.0 L352,344.0 Z" fill="#111827"/>
 <line x1="344" y1="346.0" x2="360" y2="346.0" stroke="#111827" stroke-width="3.5"/>
-<circle cx="352" cy="352" r="5" fill="#D55E00" stroke="#fff" stroke-width="2"/>
+<circle cx="352" cy="352" r="5" fill="#E69F00" stroke="#fff" stroke-width="2"/>
 <circle cx="308" cy="278" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <circle cx="352" cy="322" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
-<path d="M50,462 L370,462" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M50,462 L370,462" fill="none" stroke="#D55E00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="378" y="448" width="138" height="28" rx="14" fill="#D55E00" stroke="none" stroke-width="2"/>
-<text x="447.0" y="467" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">ROW 3 → GPIO5</text>
+<path d="M58,462 L370,462" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58,462 L370,462" fill="none" stroke="#E69F00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="378" y="448" width="185" height="28" rx="14" fill="#E69F00" stroke="none" stroke-width="2"/>
+<text x="470.5" y="467" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#111827">BOTTOM ROW → GPIO5</text>
 <rect x="78.0" y="378.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
 <rect x="92.0" y="392.0" width="36" height="36" rx="5" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>
 <text x="110" y="417" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="bold" fill="#374151">1</text>
@@ -115,12 +115,12 @@
 <path d="M58,388 L88,388" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="58" cy="388" r="5" fill="#0072B2" stroke="#fff" stroke-width="2"/>
 <path d="M132,432 L132,440" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M132,432 L132,440" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M132,432 L132,440" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M132,456 L132,462" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M132,456 L132,462" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M132,456 L132,462" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M124,441.0 L140,441.0 L132,454.0 Z" fill="#111827"/>
 <line x1="124" y1="456.0" x2="140" y2="456.0" stroke="#111827" stroke-width="3.5"/>
-<circle cx="132" cy="462" r="5" fill="#D55E00" stroke="#fff" stroke-width="2"/>
+<circle cx="132" cy="462" r="5" fill="#E69F00" stroke="#fff" stroke-width="2"/>
 <circle cx="88" cy="388" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <circle cx="132" cy="432" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <rect x="188.0" y="378.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
@@ -130,12 +130,12 @@
 <path d="M168,388 L198,388" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="168" cy="388" r="5" fill="#0072B2" stroke="#fff" stroke-width="2"/>
 <path d="M242,432 L242,440" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M242,432 L242,440" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M242,432 L242,440" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M242,456 L242,462" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M242,456 L242,462" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M242,456 L242,462" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M234,441.0 L250,441.0 L242,454.0 Z" fill="#111827"/>
 <line x1="234" y1="456.0" x2="250" y2="456.0" stroke="#111827" stroke-width="3.5"/>
-<circle cx="242" cy="462" r="5" fill="#D55E00" stroke="#fff" stroke-width="2"/>
+<circle cx="242" cy="462" r="5" fill="#E69F00" stroke="#fff" stroke-width="2"/>
 <circle cx="198" cy="388" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <circle cx="242" cy="432" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <rect x="298.0" y="378.0" width="64" height="64" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
@@ -145,26 +145,26 @@
 <path d="M278,388 L308,388" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="278" cy="388" r="5" fill="#0072B2" stroke="#fff" stroke-width="2"/>
 <path d="M352,432 L352,440" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M352,432 L352,440" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352,432 L352,440" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M352,456 L352,462" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M352,456 L352,462" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M352,456 L352,462" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M344,441.0 L360,441.0 L352,454.0 Z" fill="#111827"/>
 <line x1="344" y1="456.0" x2="360" y2="456.0" stroke="#111827" stroke-width="3.5"/>
-<circle cx="352" cy="462" r="5" fill="#D55E00" stroke="#fff" stroke-width="2"/>
+<circle cx="352" cy="462" r="5" fill="#E69F00" stroke="#fff" stroke-width="2"/>
 <circle cx="308" cy="388" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
 <circle cx="352" cy="432" r="5" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
-<path d="M58,160 L58,580" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M58,160 L58,580" fill="none" stroke="#0072B2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 5"/>
-<rect x="50" y="582" width="148" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
-<text x="124.0" y="601" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">COL 1 → GPIO15</text>
-<path d="M168,160 L168,540" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M168,160 L168,540" fill="none" stroke="#0072B2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 5"/>
+<path d="M58,160 L58,235 A7,7 0 0 1 58,249 L58,345 A7,7 0 0 1 58,359 L58,455 A7,7 0 0 1 58,469 L58,580" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+<path d="M58,160 L58,235 A7,7 0 0 1 58,249 L58,345 A7,7 0 0 1 58,359 L58,455 A7,7 0 0 1 58,469 L58,580" fill="none" stroke="#0072B2" stroke-width="4" stroke-linecap="round"/>
+<rect x="50" y="582" width="176" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
+<text x="138.0" y="601" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">LEFT COL → GPIO15</text>
+<path d="M168,160 L168,235 A7,7 0 0 1 168,249 L168,345 A7,7 0 0 1 168,359 L168,455 A7,7 0 0 1 168,469 L168,540" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+<path d="M168,160 L168,235 A7,7 0 0 1 168,249 L168,345 A7,7 0 0 1 168,359 L168,455 A7,7 0 0 1 168,469 L168,540" fill="none" stroke="#0072B2" stroke-width="4" stroke-linecap="round"/>
 <rect x="160" y="542" width="148" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
 <text x="234.0" y="561" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">COL 2 → GPIO16</text>
-<path d="M278,160 L278,500" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M278,160 L278,500" fill="none" stroke="#0072B2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 5"/>
-<rect x="270" y="502" width="148" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
-<text x="344.0" y="521" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">COL 3 → GPIO17</text>
+<path d="M278,160 L278,235 A7,7 0 0 1 278,249 L278,345 A7,7 0 0 1 278,359 L278,455 A7,7 0 0 1 278,469 L278,500" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+<path d="M278,160 L278,235 A7,7 0 0 1 278,249 L278,345 A7,7 0 0 1 278,359 L278,455 A7,7 0 0 1 278,469 L278,500" fill="none" stroke="#0072B2" stroke-width="4" stroke-linecap="round"/>
+<rect x="270" y="502" width="185" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
+<text x="362.5" y="521" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">RIGHT COL → GPIO17</text>
 <rect x="630" y="110" width="222" height="250" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5"/>
 <text x="741" y="136" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#111827">One key, close up</text>
 <path d="M660,180 L700,180" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
@@ -178,13 +178,13 @@
 <path d="M700,180 L710,190" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M700,180 L710,190" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M770,256 L770,270" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M770,256 L770,270" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M770,256 L770,270" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M762,278.0 L778,278.0 L770,291.0 Z" fill="#111827"/>
 <line x1="762" y1="293.0" x2="778" y2="293.0" stroke="#111827" stroke-width="3.5"/>
 <path d="M770,300 L770,315 L830,315" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M770,300 L770,315 L830,315" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M770,300 L770,315 L830,315" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="780" y="290" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" font-weight="bold" fill="#111827">1N4148</text>
 <text x="656" y="335" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#111827">black band → row wire</text>
 <text x="656" y="353" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#4b5563">(diodes optional)</text>
-<text x="28" y="644" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#4b5563">Rows are listed top → bottom, columns left → right. Key 1 = bottom-left (like a numpad).</text>
+<text x="28" y="644" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#4b5563">Rows are listed top → bottom, columns left → right. Key 1 = bottom-left (like a numpad). Small hop = wires only cross.</text>
 </svg>

@@ -49,6 +49,9 @@ adapt to what you install.
 | PC volume bridge (Windows program) | optional | the OLED shows the PC volume | OLED shows "Pronto" + IP | `ENABLE_PC_BRIDGE 0` |
 | Home Assistant | optional | macros control your smart home | — | `ENABLE_HOME_ASSISTANT 0` |
 
+**Network:** the keys work on any PC, even offline. To edit macros in MynouPAD Studio, the pad needs a
+**2.4 GHz Wi-Fi** network, because the ESP32-S3 has no 5 GHz radio.
+
 **Other ESP32-S3 boards** work if they have native USB. Boards with less flash (N8, N8R2…) need a different
 `board_build.partitions` / `memory_type` in `platformio.ini`.
 
@@ -156,8 +159,9 @@ Pins and modules are set in `src/config.h`. **Don't edit it.** Instead, create `
 | 43, 44 | UART0 (serial TX/RX) |
 | 48 (or 38 on v1.1) | on-board RGB LED, unless `HAS_RGB_LED 0` |
 
-Upload again after changing `user_config.h`. To get wiring diagrams that match **your** pins, run
-`python tools/gen_wiring.py my_diagrams/`.
+Upload again after changing `user_config.h`. To get wiring diagrams that match **your** pins, create
+`user_config.h` first and run `python tools/gen_wiring.py my_diagrams/`. This needs Python 3 and no extra
+packages.
 
 ---
 
@@ -172,8 +176,8 @@ The diagrams below match the reference build. If you changed pins, regenerate th
 
 <img src="assets/wiring/01-board.svg" alt="Board pinout with the pins used by the reference build" width="100%">
 
-The board has only one 3V3 pin, and every module needs 3V3 and GND. Use a **bus**: a perfboard strip or a
-breadboard rail fed by the board's 3V3 pin, plus another one for GND.
+The board has two 3V3 pins, but several modules need 3V3 and GND. Use a **bus**: a perfboard strip or a
+breadboard rail fed by one 3V3 pin, plus another one for GND.
 
 <img src="assets/wiring/02-power.svg" alt="3V3 and GND bus" width="100%">
 
@@ -220,12 +224,14 @@ Open `http://mynoupad.local`, or the IP from the serial monitor, on any device o
 1. Click a key.
 2. Give it a name.
 3. Write a macro, or tap a ready-made command.
-4. Click **Salvar na Flash** (save).
-5. Click **▶ Testar Agora** (test).
+4. Click **Salvar na Flash** (*save*).
+5. Click **▶ Testar Agora** (*test now*).
 
 The macro is stored on the pad and works on any PC.
 
-The page reads your hardware configuration and shows only what your build has:
+The Studio and the OLED are in Portuguese. *Pronto* means "ready", *Aguardando Python* means "waiting for
+the PC bridge" and *Tecla* means "key". The page reads your hardware configuration and shows only what your
+build has:
 
 <img src="assets/studio/studio-adapts.png" alt="MynouPAD Studio adapts to each build: reference, minimal and phone" width="100%">
 
@@ -235,7 +241,7 @@ The page reads your hardware configuration and shows only what your build has:
 
 | Action | Result | Needs |
 | :--- | :--- | :--- |
-| Press a key | Runs its **normal** macro. Keys 1–9 with no macro type their own digit. | keys |
+| Press a key | Runs its **normal** macro. Keys 1–9 with no macro type their own digit; keys 10–16 do nothing until they have one. | keys |
 | Hold the knob + press a key | Runs the key's **combo** macro: a second layer of macros. | encoder |
 | Turn the knob | Volume up / down | encoder |
 | Tap the knob | Mute / unmute | encoder |
@@ -452,11 +458,11 @@ The pad types on your PC, so anyone who can reach its web page can type on your 
 | :--- | :--- |
 | PC doesn't see a keyboard | Use the board's **`USB`** port, not `UART`/`COM`. Check *USB Mode = USB-OTG (TinyUSB)*. |
 | Upload fails | Hold BOOT, tap RST, release BOOT, upload again; tap RST afterwards. |
-| Macros disappear / Studio says "Erro ao salvar" | Wrong partition scheme. Use *16M Flash (3MB APP/9.9MB FATFS)* (already set in `platformio.ini`). |
+| Macros disappear / Studio says "Erro ao salvar" (*save error*) | Wrong partition scheme. Use *16M Flash (3MB APP/9.9MB FATFS)* (already set in `platformio.ini`). |
 | Build error "MATRIX_ROW_PINS must list MATRIX_ROWS pins" | The number of pins in the list doesn't match the rows/cols count in `user_config.h`. |
 | A key does nothing, or two keys swap | Check the wire against the ✓ Check of the keys diagram; rows are listed top → bottom, columns left → right. |
 | OLED stays black | Check SDA/SCL and 3V3. Some modules use address `0x3D` (`OLED_I2C_ADDR`). 1.3" SH1106 modules are not supported. |
-| OLED stuck on "Aguardando Python" | Install the PC bridge, or set `ENABLE_PC_BRIDGE 0`. |
+| OLED stuck on "Aguardando Python" (*waiting for the bridge*) | Install the PC bridge, or set `ENABLE_PC_BRIDGE 0`. |
 | `mynoupad.local` doesn't open | Use the IP address (serial monitor, OLED with the bridge disabled, or your router). Check the network is 2.4 GHz. |
 | Volume knob goes the wrong way | `ENCODER_REVERSE 1`, or swap the CLK and DT wires. |
 | Knob does nothing (bare EC11) | Middle pin C must go to GND; A/B to CLK/DT. |
