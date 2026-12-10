@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="410" viewBox="0 0 880 410">
+<rect width="880" height="410" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+<text x="28" y="44" font-family="Helvetica, Arial, sans-serif" font-size="24" text-anchor="start" font-weight="bold" fill="#111827">2 · Power: one 3V3 bus and one GND bus</text>
+<rect x="765" y="22" width="87" height="28" rx="14" fill="#009E73" stroke="none" stroke-width="2"/>
+<text x="808.5" y="41" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">REQUIRED</text>
+<text x="28" y="72" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#4b5563">Each module needs 3V3 and GND, but the board has one 3V3 pin. Make a bus.</text>
+<rect x="28" y="352" width="824" height="38" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+<text x="44" y="377" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#065f46">✓ Check: with a multimeter, 3.3 V between the 3V3 bus and the GND bus.</text>
+<rect x="40" y="110" width="170" height="150" rx="10" fill="#166534" stroke="#14532d" stroke-width="3"/>
+<text x="125" y="138" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ecfdf5">ESP32-S3</text>
+<circle cx="58" cy="180" r="7" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<text x="76" y="185" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#fff">3V3</text>
+<circle cx="58" cy="230" r="7" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<text x="76" y="235" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#fff">GND</text>
+<path d="M58,180 L20,180 L20,150 L300,150" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58,180 L20,180 L20,150 L300,150" fill="none" stroke="#D55E00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58,230 L30,230 L30,275 L300,275" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M58,230 L30,230 L30,275 L300,275" fill="none" stroke="#1f2937" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6"/>
+<rect x="300" y="140" width="540" height="20" rx="6" fill="#fee2e2" stroke="#D55E00" stroke-width="2"/>
+<text x="570" y="132" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#D55E00">3V3 bus (perfboard strip / breadboard + rail)</text>
+<rect x="300" y="265" width="540" height="20" rx="6" fill="#e5e7eb" stroke="#1f2937" stroke-width="2"/>
+<text x="570" y="305" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#1f2937">GND bus (dashed)</text>
+<rect x="315" y="190" width="90" height="44" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="360" y="218" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#111827">OLED</text>
+<path d="M345,190 L345,160" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M345,190 L345,160" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M375,234 L375,265" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M375,234 L375,265" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<rect x="440" y="190" width="90" height="44" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="485" y="218" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#111827">Encoder</text>
+<path d="M470,190 L470,160" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M470,190 L470,160" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M500,234 L500,265" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M500,234 L500,265" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<rect x="565" y="190" width="90" height="44" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="610" y="218" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#111827">Motor</text>
+<path d="M595,190 L595,160" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M595,190 L595,160" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M625,234 L625,265" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M625,234 L625,265" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<rect x="690" y="190" width="90" height="44" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="735" y="218" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#111827">Buzzer</text>
+<path d="M750,234 L750,265" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M750,234 L750,265" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<text x="735" y="182" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" font-weight="normal" fill="#4b5563">(no 3V3: + goes to its GPIO)</text>
+</svg>

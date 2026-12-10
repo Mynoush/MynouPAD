@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="1110" viewBox="0 0 880 1110">
+<rect width="880" height="1110" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+<text x="28" y="44" font-family="Helvetica, Arial, sans-serif" font-size="24" text-anchor="start" font-weight="bold" fill="#111827">1 · Board: ESP32-S3-DevKitC-1 (N16R8)</text>
+<rect x="765" y="22" width="87" height="28" rx="14" fill="#009E73" stroke="none" stroke-width="2"/>
+<text x="808.5" y="41" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">REQUIRED</text>
+<text x="28" y="72" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#4b5563">Top view, USB ports at the bottom. Highlighted pins = used by your config.</text>
+<rect x="28" y="1052" width="824" height="38" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+<text x="44" y="1077" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#065f46">✓ Check: flash the bare board first: the RGB LED lights up and the serial monitor prints the IP.</text>
+<rect x="330" y="110" width="220" height="770" rx="12" fill="#166534" stroke="#14532d" stroke-width="3"/>
+<rect x="400" y="126" width="80" height="150" rx="4" fill="#d1d5db" stroke="#6b7280" stroke-width="1.5"/>
+<rect x="400" y="126" width="80" height="30" rx="4" fill="#1f2937" stroke="none" stroke-width="2"/>
+<text x="440" y="206" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#111827">ESP32-S3</text>
+<text x="440" y="226" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#374151">module</text>
+<rect x="360" y="858" width="60" height="38" rx="8" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>
+<text x="390" y="920" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="bold" fill="#111827">UART</text>
+<rect x="460" y="858" width="60" height="38" rx="8" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>
+<text x="490" y="920" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="bold" fill="#111827">USB</text>
+<text x="490" y="940" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#009E73">← plug into the PC here</text>
+<text x="390" y="940" font-family="Helvetica, Arial, sans-serif" font-size="1" text-anchor="start" font-weight="normal" fill="#111827"></text>
+<circle cx="346" cy="180" r="8" fill="#D55E00" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="185" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">3V3</text>
+<path d="M346,180 L308,180" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,180 L308,180" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="56" y="166" width="252" height="28" rx="14" fill="#D55E00" stroke="none" stroke-width="2"/>
+<text x="182.0" y="185" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">3V3 bus (power for modules)</text>
+<circle cx="346" cy="210" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="215" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#a7f3d0">3V3</text>
+<circle cx="346" cy="240" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="245" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#a7f3d0">RST</text>
+<circle cx="346" cy="270" r="8" fill="#CC79A7" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="275" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">GPIO4</text>
+<path d="M346,270 L308,270" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,270 L308,270" fill="none" stroke="#CC79A7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="204" y="256" width="104" height="28" rx="14" fill="#CC79A7" stroke="none" stroke-width="2"/>
+<text x="256.0" y="275" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">Encoder SW</text>
+<circle cx="346" cy="300" r="8" fill="#D55E00" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="305" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">GPIO5</text>
+<path d="M346,300 L308,300" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,300 L308,300" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="204" y="286" width="104" height="28" rx="14" fill="#D55E00" stroke="none" stroke-width="2"/>
+<text x="256.0" y="305" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">Keys row 3</text>
+<circle cx="346" cy="330" r="8" fill="#D55E00" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="335" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">GPIO6</text>
+<path d="M346,330 L308,330" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,330 L308,330" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="204" y="316" width="104" height="28" rx="14" fill="#D55E00" stroke="none" stroke-width="2"/>
+<text x="256.0" y="335" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">Keys row 2</text>
+<circle cx="346" cy="360" r="8" fill="#D55E00" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="365" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">GPIO7</text>
+<path d="M346,360 L308,360" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,360 L308,360" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="204" y="346" width="104" height="28" rx="14" fill="#D55E00" stroke="none" stroke-width="2"/>
+<text x="256.0" y="365" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">Keys row 1</text>
+<circle cx="346" cy="390" r="8" fill="#0072B2" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="395" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">GPIO15</text>
+<path d="M346,390 L308,390" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,390 L308,390" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="204" y="376" width="104" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
+<text x="256.0" y="395" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">Keys col 1</text>
+<circle cx="346" cy="420" r="8" fill="#0072B2" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="425" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">GPIO16</text>
+<path d="M346,420 L308,420" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,420 L308,420" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="204" y="406" width="104" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
+<text x="256.0" y="425" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">Keys col 2</text>
+<circle cx="346" cy="450" r="8" fill="#0072B2" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="455" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">GPIO17</text>
+<path d="M346,450 L308,450" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,450 L308,450" fill="none" stroke="#0072B2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="204" y="436" width="104" height="28" rx="14" fill="#0072B2" stroke="none" stroke-width="2"/>
+<text x="256.0" y="455" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">Keys col 3</text>
+<circle cx="346" cy="480" r="8" fill="#009E73" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="485" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">GPIO18</text>
+<path d="M346,480 L308,480" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,480 L308,480" fill="none" stroke="#009E73" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="186" y="466" width="122" height="28" rx="14" fill="#009E73" stroke="none" stroke-width="2"/>
+<text x="247.0" y="485" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">Motor driver</text>
+<circle cx="346" cy="510" r="8" fill="#56B4E9" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="515" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">GPIO8</text>
+<path d="M346,510 L308,510" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,510 L308,510" fill="none" stroke="#56B4E9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="221" y="496" width="87" height="28" rx="14" fill="#56B4E9" stroke="none" stroke-width="2"/>
+<text x="264.5" y="515" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#111827">OLED SDA</text>
+<circle cx="346" cy="540" r="8" fill="#9ca3af" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="545" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#a7f3d0">GPIO3</text>
+<circle cx="346" cy="570" r="8" fill="#9ca3af" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="575" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#a7f3d0">GPIO46</text>
+<circle cx="346" cy="600" r="8" fill="#56B4E9" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="605" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">GPIO9</text>
+<path d="M346,600 L308,600" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,600 L308,600" fill="none" stroke="#56B4E9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="221" y="586" width="87" height="28" rx="14" fill="#56B4E9" stroke="none" stroke-width="2"/>
+<text x="264.5" y="605" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#111827">OLED SCL</text>
+<circle cx="346" cy="630" r="8" fill="#E69F00" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="635" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">GPIO10</text>
+<path d="M346,630 L308,630" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,630 L308,630" fill="none" stroke="#E69F00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="238" y="616" width="70" height="28" rx="14" fill="#E69F00" stroke="none" stroke-width="2"/>
+<text x="273.0" y="635" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#111827">Buzzer</text>
+<circle cx="346" cy="660" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="665" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#a7f3d0">GPIO11</text>
+<circle cx="346" cy="690" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="695" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#a7f3d0">GPIO12</text>
+<circle cx="346" cy="720" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="725" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#a7f3d0">GPIO13</text>
+<circle cx="346" cy="750" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="755" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#a7f3d0">GPIO14</text>
+<circle cx="346" cy="780" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="785" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="normal" fill="#a7f3d0">5V</text>
+<circle cx="346" cy="810" r="8" fill="#1f2937" stroke="#fde68a" stroke-width="2"/>
+<text x="360" y="815" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" font-weight="bold" fill="#ffffff">GND</text>
+<path d="M346,810 L308,810" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M346,810 L308,810" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="230" y="796" width="78" height="28" rx="14" fill="#1f2937" stroke="none" stroke-width="2"/>
+<text x="269.0" y="815" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">GND bus</text>
+<circle cx="534" cy="180" r="8" fill="#1f2937" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="185" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="bold" fill="#ffffff">GND</text>
+<path d="M534,180 L572,180" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M534,180 L572,180" fill="none" stroke="#1f2937" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="572" y="166" width="78" height="28" rx="14" fill="#1f2937" stroke="none" stroke-width="2"/>
+<text x="611.0" y="185" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">GND bus</text>
+<circle cx="534" cy="210" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="215" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">TX</text>
+<circle cx="534" cy="240" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="245" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">RX</text>
+<circle cx="534" cy="270" r="8" fill="#CC79A7" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="275" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="bold" fill="#ffffff">GPIO1</text>
+<path d="M534,270 L572,270" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M534,270 L572,270" fill="none" stroke="#CC79A7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="572" y="256" width="113" height="28" rx="14" fill="#CC79A7" stroke="none" stroke-width="2"/>
+<text x="628.5" y="275" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">Encoder CLK</text>
+<circle cx="534" cy="300" r="8" fill="#CC79A7" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="305" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="bold" fill="#ffffff">GPIO2</text>
+<path d="M534,300 L572,300" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M534,300 L572,300" fill="none" stroke="#CC79A7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="572" y="286" width="104" height="28" rx="14" fill="#CC79A7" stroke="none" stroke-width="2"/>
+<text x="624.0" y="305" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">Encoder DT</text>
+<circle cx="534" cy="330" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="335" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO42</text>
+<circle cx="534" cy="360" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="365" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO41</text>
+<circle cx="534" cy="390" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="395" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO40</text>
+<circle cx="534" cy="420" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="425" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO39</text>
+<circle cx="534" cy="450" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="455" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO38</text>
+<circle cx="534" cy="480" r="8" fill="#9ca3af" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="485" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO37</text>
+<circle cx="534" cy="510" r="8" fill="#9ca3af" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="515" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO36</text>
+<circle cx="534" cy="540" r="8" fill="#9ca3af" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="545" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO35</text>
+<circle cx="534" cy="570" r="8" fill="#9ca3af" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="575" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO0</text>
+<circle cx="534" cy="600" r="8" fill="#9ca3af" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="605" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO45</text>
+<circle cx="534" cy="630" r="8" fill="#6b7280" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="635" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="bold" fill="#ffffff">GPIO48</text>
+<path d="M534,630 L572,630" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M534,630 L572,630" fill="none" stroke="#6b7280" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="572" y="616" width="174" height="28" rx="14" fill="#6b7280" stroke="none" stroke-width="2"/>
+<text x="659.0" y="635" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">RGB LED (on board)</text>
+<circle cx="534" cy="660" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="665" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO47</text>
+<circle cx="534" cy="690" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="695" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO21</text>
+<circle cx="534" cy="720" r="8" fill="#9ca3af" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="725" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO20</text>
+<circle cx="534" cy="750" r="8" fill="#9ca3af" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="755" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GPIO19</text>
+<circle cx="534" cy="780" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="785" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GND</text>
+<circle cx="534" cy="810" r="8" fill="#e5e7eb" stroke="#fde68a" stroke-width="2"/>
+<text x="520" y="815" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" font-weight="normal" fill="#a7f3d0">GND</text>
+<text x="28" y="985" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#4b5563">Grey pins = avoid (boot strapping 0/3/45/46, USB 19/20, PSRAM 35–37, UART 43/44).</text>
+<text x="28" y="1007" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#4b5563">Any other pale pin is free and can be used in src/user_config.h.</text>
+</svg>

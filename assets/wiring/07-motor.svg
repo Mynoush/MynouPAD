@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560">
+<rect width="880" height="560" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+<text x="28" y="44" font-family="Helvetica, Arial, sans-serif" font-size="24" text-anchor="start" font-weight="bold" fill="#111827">7 · Vibration motor (haptic feedback)</text>
+<rect x="765" y="22" width="87" height="28" rx="14" fill="#6b7280" stroke="none" stroke-width="2"/>
+<text x="808.5" y="41" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">OPTIONAL</text>
+<text x="28" y="72" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#4b5563">HAS_MOTOR · PIN_MOTOR (GPIO18)</text>
+<rect x="28" y="502" width="824" height="38" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+<text x="44" y="527" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#065f46">✓ Check: a short buzz on every key press.</text>
+<rect x="220" y="98" width="83" height="28" rx="14" fill="#D55E00" stroke="none" stroke-width="2"/>
+<text x="261.5" y="117" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">3V3 bus</text>
+<path d="M230,126 L230,160" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M230,126 L230,160" fill="none" stroke="#D55E00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M230,140 L310,140 L310,160" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M230,140 L310,140 L310,160" fill="none" stroke="#D55E00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="230" cy="185" r="24" fill="#fdf2f8" stroke="#CC79A7" stroke-width="3"/>
+<text x="230" y="192" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="middle" font-weight="bold" fill="#CC79A7">M</text>
+<path d="M300,198 L320,198 L310,180 Z" fill="#111827"/>
+<line x1="300" y1="178" x2="320" y2="178" stroke="#111827" stroke-width="3.5"/>
+<path d="M310,160 L310,176" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M310,160 L310,176" fill="none" stroke="#D55E00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M310,200 L310,230 L230,230" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M310,200 L310,230 L230,230" fill="none" stroke="#CC79A7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="330" y="186" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="bold" fill="#111827">1N4148 / 1N5819</text>
+<text x="330" y="204" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#4b5563">band towards 3V3</text>
+<path d="M230,209 L230,262" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M230,209 L230,262" fill="none" stroke="#CC79A7" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="230" cy="230" r="6" fill="#CC79A7" stroke="#fff" stroke-width="2"/>
+<circle cx="240" cy="292" r="30" fill="#fff" stroke="#111827" stroke-width="2.5"/>
+<line x1="254" y1="274" x2="254" y2="310" stroke="#111827" stroke-width="4"/>
+<line x1="254" y1="282" x2="230" y2="262" stroke="#111827" stroke-width="3"/>
+<line x1="254" y1="302" x2="230" y2="322" stroke="#111827" stroke-width="3"/>
+<path d="M230,322 l11,-1 l-5,-9 Z" fill="#111827"/>
+<text x="216" y="262" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" font-weight="bold" fill="#111827">C</text>
+<text x="216" y="330" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="end" font-weight="bold" fill="#111827">E</text>
+<text x="264" y="320" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="bold" fill="#111827">B</text>
+<path d="M230,322 L230,360" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M230,322 L230,360" fill="none" stroke="#1f2937" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6"/>
+<rect x="147" y="360" width="83" height="28" rx="14" fill="#1f2937" stroke="none" stroke-width="2"/>
+<text x="188.5" y="379" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">GND bus</text>
+<path d="M254,292 L310,292" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M254,292 L310,292" fill="none" stroke="#009E73" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="310" y="282" width="80" height="20" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
+<text x="350" y="275" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#111827">1 kΩ</text>
+<path d="M390,292 L470,292" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M390,292 L470,292" fill="none" stroke="#009E73" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="470" y="278" width="73" height="28" rx="14" fill="#009E73" stroke="none" stroke-width="2"/>
+<text x="506.5" y="297" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">GPIO18</text>
+<text x="40" y="200" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="bold" fill="#111827">coin motor</text>
+<text x="40" y="218" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="normal" fill="#4b5563">3 V, 60–100 mA</text>
+<text x="40" y="300" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" font-weight="bold" fill="#111827">NPN transistor</text>
+<rect x="580" y="100" width="278" height="300" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="719" y="126" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#111827">Transistor legs (TO-92)</text>
+<text x="719" y="146" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="normal" fill="#4b5563">flat face towards you, legs down</text>
+<path d="M610,250 v-50 q0,-20 20,-20 h40 q20,0 20,20 v50 Z" fill="#1f2937"/>
+<text x="650" y="222" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#d1d5db">flat face</text>
+<line x1="626" y1="250" x2="626" y2="300" stroke="#9ca3af" stroke-width="4"/>
+<text x="626" y="318" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="bold" fill="#111827">E</text>
+<line x1="650" y1="250" x2="650" y2="300" stroke="#9ca3af" stroke-width="4"/>
+<text x="650" y="318" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="bold" fill="#111827">B</text>
+<line x1="674" y1="250" x2="674" y2="300" stroke="#9ca3af" stroke-width="4"/>
+<text x="674" y="318" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="bold" fill="#111827">C</text>
+<text x="650" y="344" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#111827">PN2222A / S8050</text>
+<path d="M740,250 v-50 q0,-20 20,-20 h40 q20,0 20,20 v50 Z" fill="#1f2937"/>
+<text x="780" y="222" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" fill="#d1d5db">flat face</text>
+<line x1="756" y1="250" x2="756" y2="300" stroke="#9ca3af" stroke-width="4"/>
+<text x="756" y="318" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="bold" fill="#111827">C</text>
+<line x1="780" y1="250" x2="780" y2="300" stroke="#9ca3af" stroke-width="4"/>
+<text x="780" y="318" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="bold" fill="#111827">B</text>
+<line x1="804" y1="250" x2="804" y2="300" stroke="#9ca3af" stroke-width="4"/>
+<text x="804" y="318" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="bold" fill="#111827">E</text>
+<text x="780" y="344" font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="bold" fill="#111827">BC337</text>
+<text x="40" y="430" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#374151">• Never wire the motor straight to the GPIO: a pin gives ~20 mA, the motor needs 60–100 mA.</text>
+<text x="40" y="454" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#374151">• A 3 V coin motor runs from the 3V3 bus (on 5V it would run too hard).</text>
+<text x="40" y="478" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#374151">• Optional: a 100 nF capacitor across the motor reduces electrical noise.</text>
+</svg>

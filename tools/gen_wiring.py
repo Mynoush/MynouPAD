@@ -1,325 +1,530 @@
-"""Generates the MynouPAD wiring diagram.
-
-Usage: python tools/gen_wiring.py assets/wiring.svg
 """
+Generates the MynouPAD wiring diagrams (one SVG per module) from the firmware's
+own hardware configuration, so pictures and code never drift apart.
+
+    python tools/gen_wiring.py                 # -> assets/wiring/*.svg
+    python tools/gen_wiring.py my_diagrams/    # custom output folder
+
+Pins are read from src/config.h and, if present, src/user_config.h — so after
+editing your user_config.h you can regenerate diagrams for YOUR build.
+"""
+import os
+import re
 import sys
 
-W, H = 1500, 1440
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "assets", "wiring")
 FONT = "Helvetica, Arial, sans-serif"
-out = []
+W = 880
 
-C = dict(
-    row="#ea580c", col="#16a34a", enc="#7c3aed", sw="#c026d3",
-    sda="#2563eb", scl="#0891b2", motor="#db2777", buzz="#b45309",
-    v33="#dc2626", gnd="#111827", board="#14532d", pcb="#166534",
-)
+# Okabe-Ito colour-blind-safe palette (+ black). Every wire is also labelled.
+P = dict(orange="#E69F00", sky="#56B4E9", green="#009E73", blue="#0072B2",
+         red="#D55E00", purple="#CC79A7", black="#1f2937", grey="#6b7280")
+V33 = P["red"]
+GND = P["black"]
+V5 = "#9a3412"
 
-# ---------------------------------------------------------------- board pins
-BX0, BX1, BY0, BY1 = 660, 900, 170, 930
-PXL, PXR = 675, 885
-def py(i): return 250 + i * 28
-LEFT = ["3V3", "3V3", "RST", "4", "5", "6", "7", "15", "16", "17", "18", "8",
-        "3", "46", "9", "10", "11", "12", "13", "14", "5V", "GND"]
-RIGHT = ["GND", "TX", "RX", "1", "2", "42", "41", "40", "39", "38", "37", "36",
-         "35", "0", "45", "48", "47", "21", "20", "19", "GND", "GND"]
-def lp(name, nth=0):
-    idx = [i for i, n in enumerate(LEFT) if n == name][nth]; return (PXL, py(idx))
-def rp(name, nth=0):
-    idx = [i for i, n in enumerate(RIGHT) if n == name][nth]; return (PXR, py(idx))
 
-used_left = {"3V3": C["v33"], "4": C["sw"], "5": C["row"], "6": C["row"], "7": C["row"],
-             "15": C["col"], "16": C["col"], "17": C["col"], "18": C["motor"],
-             "8": C["sda"], "9": C["scl"], "10": C["buzz"]}
-used_right = {"1": C["enc"], "2": C["enc"], "48": "#9ca3af"}
+# ------------------------------------------------------------------ config parsing
+def read_defines(path):
+    out = {}
+    if not os.path.exists(path):
+        return out
+    src = open(path, encoding="utf-8").read()
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    for line in src.splitlines():
+        line = line.split("//")[0].strip()
+        m = re.match(r"#define\s+(\w+)\s+(.+)$", line)
+        if m:
+            out.setdefault(m.group(1), m.group(2).strip())
+    return out
 
-# ---------------------------------------------------------------- wires
-wires = []   # (points, color, width)
-dots = []    # junctions (x, y, color)
-def wire(pts, color, w=3.5): wires.append((pts, color, w))
 
-def text(x, y, s, size=13, anchor="start", weight="normal", fill="#111827", extra=""):
-    s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    out.append(f'<text x="{x}" y="{y}" font-family="{FONT}" font-size="{size}" '
-               f'text-anchor="{anchor}" font-weight="{weight}" fill="{fill}" {extra}>{s}</text>')
+def load_config():
+    user = read_defines(os.path.join(ROOT, "src", "user_config.h"))
+    base = read_defines(os.path.join(ROOT, "src", "config.h"))
+    cfg = dict(base)
+    cfg.update(user)  # user_config.h wins (it is included first by config.h)
 
-def tag(x, y, kind):
-    """Power label centred on (x, y)."""
-    fill = C["v33"] if kind == "3V3" else C["gnd"]
-    out.append(f'<rect x="{x-24}" y="{y-11}" width="48" height="22" rx="11" fill="{fill}"/>')
-    text(x, y + 5, kind, 12, "middle", "bold", "#fff")
+    def val(name):
+        v = cfg[name]
+        if v.startswith("{"):
+            return [int(x, 0) for x in v.strip("{} ").split(",") if x.strip()]
+        if v in cfg and v != name:
+            return val(v)
+        try:
+            return int(v, 0)
+        except ValueError:
+            return v
+    return val
 
-# ---- key matrix
-KX = [135, 265, 395]
-KY = [575, 695, 815]
-KEYS = [["7", "8", "9"], ["4", "5", "6"], ["1", "2", "3"]]
-row_pin = [lp("7"), lp("6"), lp("5")]          # top row -> GPIO7 ...
-col_pin = [lp("15"), lp("16"), lp("17")]
-row_lane = [50, 35, 20]
-for c in range(3):
-    x = KX[c] - 55
-    top = col_pin[c][1]
-    wire([col_pin[c], (x, top), (x, KY[2] - 22)], C["col"])
-    for r in range(3):
-        wire([(x, KY[r] - 22), (KX[c] - 22, KY[r] - 22)], C["col"])
-        dots.append((x, KY[r] - 22, C["col"]))
-for r in range(3):
-    yl = KY[r] + 55
-    wire([row_pin[r], (row_lane[r], row_pin[r][1]), (row_lane[r], yl), (KX[2] + 22, yl)], C["row"])
-    for c in range(3):
-        xd = KX[c] + 22
-        wire([(xd, KY[r] + 22), (xd, KY[r] + 31)], C["row"])
-        wire([(xd, KY[r] + 47), (xd, yl)], C["row"])
-        dots.append((xd, yl, C["row"]))
 
-# ---- encoder (right side), pins top->bottom CLK DT SW + GND
-EX = 1050
-enc_pins = {"CLK": 334, "DT": 362, "SW": 390, "+": 418, "GND": 446}
-wire([rp("1"), (EX, 334)], C["enc"])
-wire([rp("2"), (EX, 362)], C["enc"])
-wire([(EX, 390), (1000, 390), (1000, 140), (645, 140), (645, lp("4")[1]), lp("4")], C["sw"])
-wire([(EX, 418), (1012, 418)], C["v33"])
-wire([(EX, 446), (1012, 446)], C["gnd"])
+C = load_config()
+MATRIX = C("KEY_WIRING") == C("KEY_WIRING_MATRIX")
 
-# ---- board power tags
-wire([lp("3V3"), (622, 250)], C["v33"])
-wire([rp("GND", 2), (938, py(21))], C["gnd"])
 
-# ---- motor driver
-MX = 240
-wire([lp("18"), (480, lp("18")[1]), (480, 1095), (372, 1095)], C["motor"])
-wire([(300, 1095), (262, 1095)], C["motor"])
-wire([(MX, 975), (MX, 1002)], C["v33"])
-wire([(MX, 990), (300, 990), (300, 1001)], C["v33"])
-wire([(300, 1035), (300, 1055), (MX, 1055)], C["motor"])
-wire([(MX, 1042), (MX, 1071)], C["motor"])
-wire([(MX, 1119), (MX, 1142)], C["gnd"])
-dots += [(MX, 990, C["v33"]), (MX, 1055, C["motor"])]
+# ------------------------------------------------------------------ svg helpers
+class Svg:
+    def __init__(self, h):
+        self.h = h
+        self.items = []
 
-# ---- OLED
-wire([lp("8"), (520, lp("8")[1]), (520, 1225), (340, 1225), (340, 1270)], C["sda"])
-wire([lp("9"), (560, lp("9")[1]), (560, 1210), (290, 1210), (290, 1270)], C["scl"])
-wire([(240, 1270), (240, 1252)], C["v33"])
-wire([(190, 1270), (190, 1250), (160, 1250)], C["gnd"])
+    def add(self, s):
+        self.items.append(s)
 
-# ---- buzzer
-wire([lp("10"), (600, lp("10")[1]), (600, 1150), (682, 1150), (682, 1112)], C["buzz"])
-wire([(718, 1112), (718, 1150)], C["gnd"])
+    def text(self, x, y, s, size=15, anchor="start", weight="normal", fill="#111827", italic=False):
+        s = str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        st = ' font-style="italic"' if italic else ""
+        self.add(f'<text x="{x}" y="{y}" font-family="{FONT}" font-size="{size}" text-anchor="{anchor}" '
+                 f'font-weight="{weight}" fill="{fill}"{st}>{s}</text>')
 
-# ---------------------------------------------------------------- hop logic
-def segs(pts):
-    return [(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+    def line(self, pts, color, w=4, dash=None):
+        d = "M" + " L".join(f"{x},{y}" for x, y in pts)
+        da = f' stroke-dasharray="{dash}"' if dash else ""
+        self.add(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="{w+4}" stroke-linejoin="round" stroke-linecap="round"/>')
+        self.add(f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"{da}/>')
 
-def crossings_on_vertical(x, ya, yb, self_idx):
-    lo, hi = min(ya, yb), max(ya, yb)
-    res = []
-    for j, (pts, _, _) in enumerate(wires):
-        if j == self_idx: continue
-        for (p, q) in segs(pts):
-            if p[1] == q[1]:
-                hx0, hx1 = sorted((p[0], q[0]))
-                if hx0 < x < hx1 and lo < p[1] < hi:
-                    res.append(p[1])
-    return sorted(set(res), reverse=(ya > yb))
+    def dot(self, x, y, color, r=6):
+        self.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{color}" stroke="#fff" stroke-width="2"/>')
 
-R = 6
-def path_d(pts, idx):
-    d = f"M{pts[0][0]},{pts[0][1]}"
-    for (p, q) in segs(pts):
-        if p[0] == q[0]:
-            ys = crossings_on_vertical(p[0], p[1], q[1], idx)
-            sgn = 1 if q[1] > p[1] else -1
-            for yc in ys:
-                d += f" L{p[0]},{yc - sgn * R} A{R},{R} 0 0 {1 if sgn > 0 else 0} {p[0]},{yc + sgn * R}"
-        d += f" L{q[0]},{q[1]}"
-    return d
+    def pin(self, x, y, r=7):
+        self.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>')
 
-# ---------------------------------------------------------------- draw
-out.insert(0, f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">')
-out.append(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
-text(40, 52, "MynouPAD S3 — wiring diagram (top view)", 28, weight="bold")
-text(40, 82, "ESP32-S3-DevKitC-1 N16R8 · pin order of the official board — on clones, follow the GPIO labels printed on your board", 15, fill="#4b5563")
+    def rect(self, x, y, w, h, fill, stroke="none", rx=8, sw=2):
+        self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
 
-# board
-out.append(f'<rect x="{BX0}" y="{BY0}" width="{BX1-BX0}" height="{BY1-BY0}" rx="10" fill="{C["pcb"]}" stroke="{C["board"]}" stroke-width="3"/>')
-out.append(f'<rect x="740" y="185" width="80" height="215" rx="4" fill="#d1d5db" stroke="#6b7280"/>')
-out.append(f'<rect x="740" y="185" width="80" height="38" rx="4" fill="#1f2937"/>')
-out.append('<path d="M750,212 l6,-16 l6,16 l6,-16 l6,16 l6,-16 l6,16 l6,-16 l6,16" fill="none" stroke="#fbbf24" stroke-width="2"/>')
-text(780, 290, "ESP32-S3", 13, "middle", "bold", "#111827")
-text(780, 308, "WROOM-1", 11, "middle", fill="#374151")
-text(780, 324, "N16R8", 11, "middle", fill="#374151")
-text(780, 470, "DevKitC-1", 15, "middle", "bold", "#ecfdf5")
-text(780, 490, "top view", 12, "middle", fill="#bbf7d0")
-# on-board RGB LED
-out.append('<rect x="768" y="640" width="24" height="24" rx="3" fill="#f8fafc" stroke="#9ca3af"/>')
-out.append('<circle cx="780" cy="652" r="7" fill="url(#rgb)"/>')
-text(780, 690, "RGB LED", 11, "middle", "bold", "#ecfdf5")
-text(780, 705, "GPIO48", 11, "middle", fill="#bbf7d0")
-text(780, 719, "(v1.1: GPIO38)", 10, "middle", fill="#bbf7d0")
-out.append('<defs><radialGradient id="rgb"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#60a5fa"/><stop offset="1" stop-color="#a855f7"/></radialGradient></defs>')
-# USB ports
-for (x0, lbl) in [(705, "USB-C"), (805, "USB-C")]:
-    out.append(f'<rect x="{x0}" y="{BY1-18}" width="50" height="34" rx="8" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>')
-text(800, BY1 + 38, "Connect to the PC through", 13, "middle", "bold", "#111827")
-text(800, BY1 + 55, "the port marked “USB” (native)", 13, "middle", "bold", "#111827")
-text(800, BY1 + 72, "“UART/COM” is not a keyboard", 12, "middle", fill="#4b5563")
+    def tag(self, x, y, label, color, anchor="start", size=15):
+        """Rounded label (pin / net name). Returns its right edge."""
+        wpx = int(len(label) * size * 0.62) + 18
+        x0 = x if anchor == "start" else (x - wpx / 2 if anchor == "middle" else x - wpx)
+        light = color in (P["orange"], P["sky"], "#fbbf24")
+        self.rect(x0, y - 14, wpx, 28, color, rx=14)
+        self.text(x0 + wpx / 2, y + 5, label, size, "middle", "bold", "#111827" if light else "#ffffff")
+        return x0 + wpx
 
-# pin labels + headers
-for i, n in enumerate(LEFT):
-    y = py(i); col = used_left.get(n if not (n == "3V3" and i == 1) else "", None)
-    if n == "3V3" and i == 0: col = C["v33"]
-    lab = n if n in ("3V3", "RST", "5V", "GND") else f"GPIO{n}"
-    out.append(f'<circle cx="{PXL}" cy="{y}" r="7" fill="{col or "#e5e7eb"}" stroke="#fde68a" stroke-width="2"/>')
-    text(PXL + 13, y + 4, lab, 11, weight="bold" if col else "normal", fill="#ffffff" if col else "#a7f3d0")
-for i, n in enumerate(RIGHT):
-    y = py(i); col = used_right.get(n)
-    if n == "GND" and i == 21: col = C["gnd"]
-    lab = n if n in ("TX", "RX", "GND") else f"GPIO{n}"
-    if n == "48": col = None
-    out.append(f'<circle cx="{PXR}" cy="{y}" r="7" fill="{col or "#e5e7eb"}" stroke="#fde68a" stroke-width="2"/>')
-    text(PXR - 13, y + 4, lab, 11, "end", weight="bold" if col else "normal", fill="#ffffff" if col else "#a7f3d0")
+    def save(self, name):
+        os.makedirs(OUT, exist_ok=True)
+        body = "\n".join(self.items)
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{self.h}" viewBox="0 0 {W} {self.h}">\n'
+               f'<rect width="{W}" height="{self.h}" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>\n{body}\n</svg>\n')
+        open(os.path.join(OUT, name), "w", encoding="utf-8").write(svg)
+        print("wrote", os.path.join(OUT, name))
 
-# wires: halo then colour
-for idx, (pts, col, w) in enumerate(wires):
-    d = path_d(pts, idx)
-    out.append(f'<path d="{d}" fill="none" stroke="#ffffff" stroke-width="{w+4}" stroke-linejoin="round" stroke-linecap="round"/>')
-for idx, (pts, col, w) in enumerate(wires):
-    d = path_d(pts, idx)
-    out.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"/>')
-for (x, y, col) in dots:
-    out.append(f'<circle cx="{x}" cy="{y}" r="5.5" fill="{col}" stroke="#fff" stroke-width="1.5"/>')
 
-# power tags
-tag(598, 250, "3V3"); tag(962, py(21), "GND")
-tag(988, 418, "3V3"); tag(988, 446, "GND")
-tag(MX, 964, "3V3"); tag(MX, 1153, "GND")
-tag(240, 1240, "3V3"); tag(140, 1250, "GND")
-tag(718, 1162, "GND")
+def header(s, title, required, flag, check):
+    s.text(28, 44, title, 24, weight="bold")
+    if required:
+        s.tag(W - 28, 36, "REQUIRED", P["green"], "end", 14)
+    else:
+        s.tag(W - 28, 36, "OPTIONAL", P["grey"], "end", 14)
+    if flag:
+        s.text(28, 72, flag, 15, fill="#4b5563")
+    if check:
+        s.rect(28, s.h - 58, W - 56, 38, "#ecfdf5", "#a7f3d0", 10, 1.5)
+        s.text(44, s.h - 33, "✓ Check: " + check, 15, fill="#065f46", weight="bold")
 
-# matrix keys + diodes
-for r in range(3):
-    for c in range(3):
-        cx, cy = KX[c], KY[r]
-        out.append(f'<rect x="{cx-35}" y="{cy-35}" width="70" height="70" rx="9" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>')
-        out.append(f'<rect x="{cx-20}" y="{cy-20}" width="40" height="40" rx="5" fill="#ffffff" stroke="#d1d5db"/>')
-        text(cx, cy + 8, KEYS[r][c], 22, "middle", "bold", "#374151")
-        out.append(f'<circle cx="{cx-22}" cy="{cy-22}" r="5" fill="#fbbf24" stroke="#92400e"/>')
-        out.append(f'<circle cx="{cx+22}" cy="{cy+22}" r="5" fill="#fbbf24" stroke="#92400e"/>')
-        xd = cx + 22
-        # diode body: anode top, cathode (band) bottom -> towards the row wire
-        out.append(f'<rect x="{xd-6}" y="{cy+30}" width="12" height="18" rx="2" fill="#f97316" opacity=".25"/>')
-        out.append(f'<path d="M{xd-7},{cy+32} L{xd+7},{cy+32} L{xd},{cy+44} Z" fill="#111827"/>')
-        out.append(f'<line x1="{xd-7}" y1="{cy+46}" x2="{xd+7}" y2="{cy+46}" stroke="#111827" stroke-width="3"/>')
-text(40, 300, "Key matrix — 9 switches + 1N4148 diodes", 15, weight="bold")
-text(40, 318, "seen from the top, like a numpad · diodes optional, band towards the ROW wire", 12, fill="#4b5563")
-for c, lbl in enumerate(["COL 1·4·7", "COL 2·5·8", "COL 3·6·9"]):
-    pass
-text(452, 444, "columns → GPIO15 · 16 · 17", 12, fill=C["col"], weight="bold")
-text(452, 358, "rows → GPIO5 · 6 · 7", 12, fill=C["row"], weight="bold")
-for r, lbl in enumerate(["row 7·8·9", "row 4·5·6", "row 1·2·3"]):
-    text(KX[2] + 30, KY[r] + 59, lbl, 11, fill=C["row"], weight="bold")
 
-# encoder
-out.append(f'<rect x="{EX}" y="300" width="170" height="180" rx="8" fill="#1e3a8a" stroke="#1e40af" stroke-width="2"/>')
-out.append(f'<circle cx="{EX+105}" cy="390" r="50" fill="#9ca3af" stroke="#374151" stroke-width="3"/>')
-out.append(f'<circle cx="{EX+105}" cy="390" r="26" fill="#d1d5db" stroke="#374151" stroke-width="2"/>')
-out.append(f'<rect x="{EX+101}" y="366" width="8" height="18" fill="#374151"/>')
-for n, y in enc_pins.items():
-    out.append(f'<circle cx="{EX}" cy="{y}" r="6" fill="#fbbf24" stroke="#92400e"/>')
-    text(EX + 12, y + 4, n, 11, weight="bold", fill="#ffffff")
-text(EX + 85, 285, "Rotary encoder (KY-040)", 15, "middle", "bold")
-text(EX + 85, 505, "“+” to 3V3 — never 5V", 12, "middle", "bold", C["v33"])
-text(EX + 85, 522, "knob turns the wrong way? swap CLK ↔ DT", 11, "middle", fill="#4b5563")
-text(820, 132, "SW (knob push) → GPIO4", 12, "middle", "bold", C["sw"])
+def board_block(s, x, y, labels, title="ESP32-S3"):
+    """Board edge with the given pins (top to bottom). Returns list of pin (x, y)."""
+    h = 40 + 44 * len(labels)
+    s.rect(x, y, 150, h, "#166534", "#14532d", 10, 3)
+    s.text(x + 75, y + 26, title, 14, "middle", "bold", "#ecfdf5")
+    pts = []
+    for i, lab in enumerate(labels):
+        py = y + 56 + 44 * i
+        s.add(f'<circle cx="{x+18}" cy="{py}" r="8" fill="#fde68a" stroke="#92400e" stroke-width="2"/>')
+        s.text(x + 34, py + 5, lab, 15, weight="bold", fill="#ffffff")
+        pts.append((x + 18, py))
+    return pts
 
-# motor driver
-out.append(f'<circle cx="{MX}" cy="1022" r="20" fill="#fdf2f8" stroke="{C["motor"]}" stroke-width="2.5"/>')
-text(MX, 1028, "M", 16, "middle", "bold", C["motor"])
-# flyback diode (cathode up, towards +)
-out.append(f'<path d="M292,1033 L308,1033 L300,1019 Z" fill="#111827"/>')
-out.append('<line x1="292" y1="1017" x2="308" y2="1017" stroke="#111827" stroke-width="3"/>')
-out.append(f'<line x1="300" y1="1001" x2="300" y2="1017" stroke="{C["v33"]}" stroke-width="3.5"/>')
-out.append(f'<line x1="300" y1="1033" x2="300" y2="1035" stroke="{C["motor"]}" stroke-width="3.5"/>')
-text(312, 1022, "1N4148 / 1N5819", 11, weight="bold")
-text(312, 1036, "band towards 3V3", 11, fill="#4b5563")
-# NPN (base on the right)
-out.append('<circle cx="250" cy="1095" r="26" fill="#fff" stroke="#111827" stroke-width="2"/>')
-out.append('<line x1="262" y1="1081" x2="262" y2="1109" stroke="#111827" stroke-width="3.5"/>')
-out.append(f'<line x1="262" y1="1088" x2="{MX}" y2="1071" stroke="#111827" stroke-width="2.5"/>')
-out.append(f'<line x1="262" y1="1102" x2="{MX}" y2="1119" stroke="#111827" stroke-width="2.5"/>')
-out.append(f'<path d="M{MX},1119 l9,-1 l-4,-7 Z" fill="#111827"/>')
-text(232, 1074, "C", 11, "end", fill="#4b5563"); text(232, 1126, "E", 11, "end", fill="#4b5563")
-text(272, 1124, "B", 11, fill="#4b5563")
-# resistor
-out.append(f'<rect x="300" y="1086" width="72" height="18" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="2"/>')
-text(336, 1078, "1 kΩ", 12, "middle", "bold")
-text(330, 1190, "Vibration motor driver", 15, "middle", "bold")
-text(250, 1212 - 0, "", 1)
-text(400, 1146, "NPN: 2N2222 / BC337 / S8050", 11, "middle", fill="#4b5563")
-text(400, 1160, "(check the C-B-E order of your part)", 11, "middle", fill="#4b5563")
 
-# OLED
-out.append('<rect x="130" y="1270" width="300" height="140" rx="8" fill="#1e3a8a" stroke="#1e40af" stroke-width="2"/>')
-out.append('<rect x="160" y="1300" width="240" height="90" rx="3" fill="#020617"/>')
-text(280, 1352, "MynouPAD", 22, "middle", "bold", "#7dd3fc")
-for n, x in [("GND", 190), ("VCC", 240), ("SCL", 290), ("SDA", 340)]:
-    out.append(f'<circle cx="{x}" cy="1270" r="6" fill="#fbbf24" stroke="#92400e"/>')
-    text(x, 1293, n, 11, "middle", "bold", "#ffffff")
-text(470, 1300, "OLED SSD1306 128×64 (I2C)", 15, weight="bold")
-text(470, 1318, "VCC → 3V3 · SDA → GPIO8 · SCL → GPIO9", 12, fill="#4b5563")
-text(470, 1334, "pin order varies between modules —", 12, fill="#4b5563")
-text(470, 1350, "follow the labels printed on yours", 12, fill="#4b5563")
+def gpio(n):
+    return f"GPIO{n}"
 
-# buzzer
-out.append('<circle cx="700" cy="1075" r="38" fill="#111827" stroke="#374151" stroke-width="3"/>')
-out.append('<circle cx="700" cy="1075" r="7" fill="#374151"/>')
-text(682, 1050, "+", 16, "middle", "bold", "#fbbf24")
-text(700, 1196, "Passive buzzer", 15, "middle", "bold")
-text(700, 1212, "+ → GPIO10 (must be passive)", 12, "middle", fill="#4b5563")
 
-# legend
-LX, LY = 1010, 600
-out.append(f'<rect x="{LX}" y="{LY}" width="460" height="400" rx="12" fill="#f9fafb" stroke="#d1d5db"/>')
-text(LX + 20, LY + 34, "Connections", 17, weight="bold")
-rows = [
-    (C["row"], "Matrix rows", "GPIO7 · 6 · 5 (top → bottom)"),
-    (C["col"], "Matrix columns", "GPIO15 · 16 · 17 (left → right)"),
-    (C["enc"], "Encoder CLK / DT", "GPIO1 / GPIO2"),
-    (C["sw"], "Encoder SW (push)", "GPIO4"),
-    (C["sda"], "OLED SDA", "GPIO8"),
-    (C["scl"], "OLED SCL", "GPIO9"),
-    (C["buzz"], "Buzzer +", "GPIO10"),
-    (C["motor"], "Motor driver (1 kΩ → base)", "GPIO18"),
-    (C["v33"], "3V3", "every red tag joins the board's 3V3 pin"),
-    (C["gnd"], "GND", "every black tag joins a GND pin"),
-]
-for i, (col, a, b) in enumerate(rows):
-    y = LY + 66 + i * 32
-    out.append(f'<line x1="{LX+20}" y1="{y-5}" x2="{LX+56}" y2="{y-5}" stroke="{col}" stroke-width="5" stroke-linecap="round"/>')
-    text(LX + 68, y, a, 13, weight="bold")
-    text(LX + 440, y, b, 12, "end", fill="#4b5563")
+# ================================================================== board overview
+LEFT = ["3V3", "3V3", "RST", 4, 5, 6, 7, 15, 16, 17, 18, 8, 3, 46, 9, 10, 11, 12, 13, 14, "5V", "GND"]
+RIGHT = ["GND", "TX", "RX", 1, 2, 42, 41, 40, 39, 38, 37, 36, 35, 0, 45, 48, 47, 21, 20, 19, "GND", "GND"]
+RESERVED = {0, 3, 45, 46, 19, 20, 35, 36, 37, 43, 44}
 
-# notes
-NX, NY = 820, 1040
-out.append(f'<rect x="{NX}" y="{NY}" width="650" height="370" rx="12" fill="#fff7ed" stroke="#fdba74"/>')
-text(NX + 20, NY + 34, "Read before soldering", 17, weight="bold")
-notes = [
-    ("●", "A dot means wires are joined. A small hop means they only cross."),
-    ("●", "Everything runs on 3.3 V. Do not use the 5V pin for the encoder or OLED."),
-    ("●", "Never drive the motor straight from GPIO18: use the transistor"),
-    ("", "and the diode (a GPIO gives ~20 mA, the motor needs 60–100 mA)."),
-    ("●", "Diodes in the matrix are optional; without them, pressing 3+ keys"),
-    ("", "at once can register a ghost key. If used, band towards the row."),
-    ("●", "The buzzer must be passive (the firmware plays tones)."),
-    ("●", "The RGB LED is already on the board (GPIO48; GPIO38 on v1.1)."),
-    ("●", "Unused pins (pale) stay free. GPIO19/20 are the USB lines and"),
-    ("", "GPIO35–37 the PSRAM: never connect anything to them."),
-    ("●", "Pins in config: top of src/MynouPAD.cpp (PIN_*, rows, cols)."),
-]
-for i, (b, s) in enumerate(notes):
-    y = NY + 66 + i * 27
-    if b: text(NX + 24, y, b, 11, fill="#ea580c")
-    text(NX + 42, y, s, 13.5)
 
-out.append("</svg>")
-open(sys.argv[1], "w").write("\n".join(out))
-print("ok", len(wires), "wires")
+def used_pins():
+    u = {}  # gpio -> (label, colour)
+    if MATRIX:
+        for i, p in enumerate(C("MATRIX_ROW_PINS")):
+            u[p] = (f"Keys row {i+1}", P["red"])
+        for i, p in enumerate(C("MATRIX_COL_PINS")):
+            u[p] = (f"Keys col {i+1}", P["blue"])
+    else:
+        for i, p in enumerate(C("DIRECT_KEY_PINS")):
+            u[p] = (f"Key {i+1}", P["blue"])
+    if C("HAS_ENCODER"):
+        u[C("PIN_ENC_CLK")] = ("Encoder CLK", P["purple"])
+        u[C("PIN_ENC_DT")] = ("Encoder DT", P["purple"])
+        u[C("PIN_ENC_SW")] = ("Encoder SW", P["purple"])
+    if C("HAS_OLED"):
+        u[C("PIN_I2C_SDA")] = ("OLED SDA", P["sky"])
+        u[C("PIN_I2C_SCL")] = ("OLED SCL", P["sky"])
+    if C("HAS_BUZZER"):
+        u[C("PIN_BUZZER")] = ("Buzzer", P["orange"])
+    if C("HAS_MOTOR"):
+        u[C("PIN_MOTOR")] = ("Motor driver", P["green"])
+    if C("HAS_RGB_LED"):
+        u[C("PIN_NEO_RGB")] = ("RGB LED (on board)", P["grey"])
+    return u
+
+
+def draw_board():
+    s = Svg(1110)
+    header(s, "1 · Board: ESP32-S3-DevKitC-1 (N16R8)", True, "Top view, USB ports at the bottom. Highlighted pins = used by your config.",
+           "flash the bare board first: the RGB LED lights up and the serial monitor prints the IP.")
+    u = used_pins()
+    bx0, bx1, by0 = 330, 550, 110
+    pin_y = lambda i: by0 + 70 + i * 30
+    by1 = pin_y(21) + 70
+    s.rect(bx0, by0, bx1 - bx0, by1 - by0, "#166534", "#14532d", 12, 3)
+    s.rect(400, by0 + 16, 80, 150, "#d1d5db", "#6b7280", 4, 1.5)
+    s.rect(400, by0 + 16, 80, 30, "#1f2937", rx=4)
+    s.text(440, by0 + 96, "ESP32-S3", 14, "middle", "bold")
+    s.text(440, by0 + 116, "module", 13, "middle", fill="#374151")
+    for (x0, lab) in [(360, "UART"), (460, "USB")]:
+        s.rect(x0, by1 - 22, 60, 38, "#9ca3af", "#4b5563", 8, 2)
+        s.text(x0 + 30, by1 + 40, lab, 16, "middle", "bold")
+    s.text(490, by1 + 60, "← plug into the PC here", 15, "middle", "bold", P["green"])
+    s.text(390, by1 + 60, "", 1)
+
+    def side(names, px, label_x, anchor, tag_x, tag_anchor):
+        for i, n in enumerate(names):
+            y = pin_y(i)
+            is_g = isinstance(n, int)
+            info = u.get(n) if is_g else None
+            if n == "3V3" and i == 0:
+                info = ("3V3 bus (power for modules)", V33)
+            if n == "GND" and ((anchor == "start" and i == 21) or (anchor == "end" and i == 0)):
+                info = ("GND bus", GND)
+            col = info[1] if info else ("#e5e7eb" if not (is_g and n in RESERVED) else "#9ca3af")
+            s.add(f'<circle cx="{px}" cy="{y}" r="8" fill="{col}" stroke="#fde68a" stroke-width="2"/>')
+            lab = gpio(n) if is_g else n
+            s.text(label_x, y + 5, lab, 13, anchor, "bold" if info else "normal", "#ffffff" if info else "#a7f3d0")
+            if info:
+                tx = tag_x
+                s.line([(px, y), (tx, y)], info[1], 3)
+                s.tag(tx, y, info[0], info[1], tag_anchor, 14)
+
+    side(LEFT, bx0 + 16, bx0 + 30, "start", bx0 - 22, "end")
+    side(RIGHT, bx1 - 16, bx1 - 30, "end", bx1 + 22, "start")
+    # legend for pin colours
+    ly = by1 + 105
+    s.text(28, ly, "Grey pins = avoid (boot strapping 0/3/45/46, USB 19/20, PSRAM 35–37, UART 43/44).", 14, fill="#4b5563")
+    s.text(28, ly + 22, "Any other pale pin is free and can be used in src/user_config.h.", 14, fill="#4b5563")
+    return s
+
+
+PIN_LED_ONBOARD = None  # set below
+
+
+# ================================================================== power bus
+def draw_power():
+    s = Svg(410)
+    header(s, "2 · Power: one 3V3 bus and one GND bus", True, "Each module needs 3V3 and GND, but the board has one 3V3 pin. Make a bus.",
+           "with a multimeter, 3.3 V between the 3V3 bus and the GND bus.")
+    s.rect(40, 110, 170, 150, "#166534", "#14532d", 10, 3)
+    s.text(125, 138, "ESP32-S3", 14, "middle", "bold", "#ecfdf5")
+    s.pin(58, 180); s.text(76, 185, "3V3", 15, weight="bold", fill="#fff")
+    s.pin(58, 230); s.text(76, 235, "GND", 15, weight="bold", fill="#fff")
+    s.line([(58, 180), (20, 180), (20, 150), (300, 150)], V33)
+    s.line([(58, 230), (30, 230), (30, 275), (300, 275)], GND, dash="10 6")
+    s.rect(300, 140, 540, 20, "#fee2e2", V33, 6, 2)
+    s.text(570, 132, "3V3 bus (perfboard strip / breadboard + rail)", 14, "middle", "bold", V33)
+    s.rect(300, 265, 540, 20, "#e5e7eb", GND, 6, 2)
+    s.text(570, 305, "GND bus (dashed)", 14, "middle", "bold", GND)
+    mods = [("OLED", "VCC"), ("Encoder", "+"), ("Motor", "+"), ("Buzzer", "")]
+    for i, (m, v) in enumerate(mods):
+        x = 360 + i * 125
+        s.rect(x - 45, 190, 90, 44, "#f3f4f6", "#9ca3af", 8, 1.5)
+        s.text(x, 218, m, 14, "middle", "bold")
+        if v:
+            s.line([(x - 15, 190), (x - 15, 160)], V33, 3)
+        s.line([(x + 15, 234), (x + 15, 265)], GND, 3, dash="6 4")
+    s.text(735, 182, "(no 3V3: + goes to its GPIO)", 12, "middle", fill="#4b5563")
+    return s
+
+
+# ================================================================== keys
+def key_cell(s, cx, cy, num, size=64):
+    h = size / 2
+    s.rect(cx - h, cy - h, size, size, "#f3f4f6", "#6b7280", 9, 2)
+    s.rect(cx - h + 14, cy - h + 14, size - 28, size - 28, "#ffffff", "#d1d5db", 5, 1)
+    s.text(cx, cy + 7, num, 20, "middle", "bold", "#374151")
+
+
+def diode_v(s, x, y0, y1):
+    """Vertical diode, anode at y0, cathode (band) at y1."""
+    m = (y0 + y1) / 2
+    s.add(f'<path d="M{x-8},{m-7} L{x+8},{m-7} L{x},{m+6} Z" fill="#111827"/>')
+    s.add(f'<line x1="{x-8}" y1="{m+8}" x2="{x+8}" y2="{m+8}" stroke="#111827" stroke-width="3.5"/>')
+
+
+def draw_matrix():
+    R, Cc = C("MATRIX_ROWS"), C("MATRIX_COLS")
+    rows, cols = C("MATRIX_ROW_PINS"), C("MATRIX_COL_PINS")
+    pitch = 110 if Cc <= 4 else 90
+    gx, gy = 80, 150
+    h = gy + R * pitch + 40 * Cc + 120
+    s = Svg(max(h, 560))
+    header(s, f"3 · Keys: {R}×{Cc} matrix", True,
+           "KEY_WIRING_MATRIX · MATRIX_ROWS / MATRIX_COLS / MATRIX_ROW_PINS / MATRIX_COL_PINS",
+           "each key types its own number (1, 2, 3…) before you save any macro.")
+    for r in range(R):
+        cy = gy + r * pitch + 40
+        yrow = cy + 52
+        x_end = gx + (Cc - 1) * pitch + 70
+        s.line([(gx - 30, yrow), (x_end, yrow)], P["red"])
+        s.tag(x_end + 8, yrow, f"ROW {r+1} → {gpio(rows[r])}", P["red"])
+        for c in range(Cc):
+            cx = gx + c * pitch + 30
+            n = (R - 1 - r) * Cc + c + 1
+            key_cell(s, cx, cy, n)
+            xc = cx - 52
+            s.line([(xc, cy - 22), (cx - 22, cy - 22)], P["blue"], 3)
+            s.dot(xc, cy - 22, P["blue"], 5)
+            s.line([(cx + 22, cy + 22), (cx + 22, cy + 30)], P["red"], 3)
+            s.line([(cx + 22, cy + 46), (cx + 22, yrow)], P["red"], 3)
+            diode_v(s, cx + 22, cy + 30, cy + 46)
+            s.dot(cx + 22, yrow, P["red"], 5)
+            s.pin(cx - 22, cy - 22, 5); s.pin(cx + 22, cy + 22, 5)
+    ybot = gy + (R - 1) * pitch + 40 + 80
+    for c in range(Cc):
+        xc = gx + c * pitch + 30 - 52
+        yend = ybot + 10 + 40 * (Cc - 1 - c)
+        s.line([(xc, gy + 10), (xc, yend)], P["blue"], 4, dash="10 5")
+        s.tag(xc - 8, yend + 16, f"COL {c+1} → {gpio(cols[c])}", P["blue"])
+    # close-up
+    zx, zy = W - 250, 110
+    s.rect(zx, zy, 222, 250, "#f9fafb", "#d1d5db", 10, 1.5)
+    s.text(zx + 111, zy + 26, "One key, close up", 15, "middle", "bold")
+    s.line([(zx + 30, zy + 70), (zx + 70, zy + 70)], P["blue"], 3)
+    s.text(zx + 26, zy + 58, "column", 13, fill=P["blue"], weight="bold")
+    key_cell(s, zx + 110, zy + 110, "", 80)
+    s.pin(zx + 80, zy + 80, 6); s.pin(zx + 140, zy + 140, 6)
+    s.line([(zx + 70, zy + 70), (zx + 80, zy + 80)], P["blue"], 3)
+    s.line([(zx + 140, zy + 146), (zx + 140, zy + 160)], P["red"], 3)
+    diode_v(s, zx + 140, zy + 160, zy + 190)
+    s.line([(zx + 140, zy + 190), (zx + 140, zy + 205), (zx + 200, zy + 205)], P["red"], 3)
+    s.text(zx + 150, zy + 180, "1N4148", 12, weight="bold")
+    s.text(zx + 26, zy + 225, "black band → row wire", 13, weight="bold")
+    s.text(zx + 26, zy + 243, "(diodes optional)", 13, fill="#4b5563")
+    s.text(28, s.h - 76, "Rows are listed top → bottom, columns left → right. Key 1 = bottom-left (like a numpad).", 14, fill="#4b5563")
+    return s
+
+
+def draw_direct():
+    pins = C("DIRECT_KEY_PINS")
+    cols = C("DIRECT_LAYOUT_COLS")
+    n = len(pins)
+    rows = (n + cols - 1) // cols
+    pitch_x, pitch_y = 190, 120
+    s = Svg(150 + rows * pitch_y + 40)
+    header(s, f"3b · Keys: {n} keys wired directly (alternative)", True,
+           "KEY_WIRING_DIRECT · DIRECT_KEY_PINS · DIRECT_LAYOUT_COLS — simplest: no diodes, one GPIO per key",
+           "each key types its own number before you save any macro.")
+    gnd_x = 60
+    ytop = 140
+    s.line([(gnd_x, ytop - 20), (gnd_x, ytop + rows * pitch_y - 40)], GND, 4, dash="10 6")
+    s.tag(gnd_x - 12, ytop - 34, "GND bus", GND)
+    for i, p in enumerate(pins):
+        r, c = divmod(i, cols)
+        cx = 150 + c * pitch_x
+        cy = ytop + 20 + r * pitch_y
+        key_cell(s, cx, cy, i + 1)
+        s.line([(cx - 22, cy + 22), (cx - 22, cy + 44), (gnd_x, cy + 44)], GND, 3, dash="6 4")
+        s.dot(gnd_x, cy + 44, GND, 5)
+        s.line([(cx + 22, cy - 22), (cx + 60, cy - 22)], P["blue"], 3)
+        s.pin(cx - 22, cy + 22, 5); s.pin(cx + 22, cy - 22, 5)
+        s.tag(cx + 60, cy - 22, gpio(p), P["blue"], size=14)
+    return s
+
+
+# ================================================================== modules
+def module_card(title, flag, check, mod_title, mod_pins, board_pins, colors, notes, h=None, mod_fill="#1e3a8a"):
+    n = len(mod_pins)
+    hh = h or (150 + 44 * n + 40 + 26 * len(notes) + 70)
+    s = Svg(hh)
+    header(s, title, False, flag, check)
+    my = 110
+    mh = 40 + 44 * n
+    s.rect(40, my, 210, mh, mod_fill, "#1e40af", 10, 2)
+    s.text(145, my + 26, mod_title, 14, "middle", "bold", "#ffffff")
+    pts = board_block(s, W - 220, my, board_pins)
+    for i, mp in enumerate(mod_pins):
+        y = my + 56 + 44 * i
+        s.pin(250, y)
+        s.text(236, y + 5, mp, 15, "end", "bold", "#ffffff")
+        col = colors[i]
+        dash = "10 6" if col == GND else None
+        s.line([(250, y), (pts[i][0], y)], col, 4, dash)
+        s.tag(300, y, f"{mp} → {board_pins[i]}", col, size=14)
+    ny = my + mh + 34
+    for i, t in enumerate(notes):
+        s.text(40, ny + 26 * i, t, 15, fill="#374151")
+    return s
+
+
+def draw_oled():
+    return module_card(
+        "4 · OLED display (SSD1306, 128×64, I2C)",
+        f"HAS_OLED · PIN_I2C_SDA / PIN_I2C_SCL · OLED_I2C_ADDR (0x{C('OLED_I2C_ADDR'):02X})",
+        "after power-up the OLED types “MynouPAD” and shows the mascot.",
+        "0.96\" OLED", ["GND", "VCC", "SCL", "SDA"],
+        ["GND bus", "3V3 bus", gpio(C("PIN_I2C_SCL")), gpio(C("PIN_I2C_SDA"))],
+        [GND, V33, P["sky"], P["blue"]],
+        ["• Pin order differs between modules (GND/VCC are sometimes swapped): follow the labels.",
+         "• 1.3\" modules often use an SH1106 chip, which this firmware does not drive.",
+         "• Without the OLED (HAS_OLED 0) you lose the menu and the on-screen volume/IP."])
+
+
+def draw_encoder():
+    s = Svg(640)
+    header(s, "5 · Rotary encoder (volume knob)", False,
+           "HAS_ENCODER · PIN_ENC_CLK / PIN_ENC_DT / PIN_ENC_SW · ENCODER_REVERSE",
+           "turning changes the PC volume; a tap mutes; holding 0.6 s opens the menu.")
+    clk, dt, sw = gpio(C("PIN_ENC_CLK")), gpio(C("PIN_ENC_DT")), gpio(C("PIN_ENC_SW"))
+    # KY-040 module
+    s.text(40, 108, "A) KY-040 module (5 pins)", 16, weight="bold")
+    s.rect(40, 124, 150, 250, "#1e3a8a", "#1e40af", 10, 2)
+    s.add('<circle cx="100" cy="250" r="40" fill="#9ca3af" stroke="#374151" stroke-width="3"/>')
+    names = ["CLK", "DT", "SW", "+", "GND"]
+    targets = [clk, dt, sw, "3V3 bus", "GND bus"]
+    cols = [P["purple"], P["orange"], P["blue"], V33, GND]
+    for i, n in enumerate(names):
+        y = 150 + 44 * i
+        s.pin(190, y)
+        s.text(178, y + 5, n, 14, "end", "bold", "#fff")
+        s.line([(190, y), (240, y)], cols[i], 4, "10 6" if cols[i] == GND else None)
+        s.tag(240, y, targets[i], cols[i], size=14)
+    s.text(40, 400, "“+” to 3V3 only — on 5V its pull-ups", 14, weight="bold", fill=V33)
+    s.text(40, 420, "would put 5 V on the ESP32 pins.", 14, weight="bold", fill=V33)
+    # bare EC11
+    ox = 470
+    s.text(ox, 108, "B) Bare EC11 encoder", 16, weight="bold")
+    s.add('<g transform="translate(0,24)">')
+    s.rect(ox, 150, 160, 160, "#e5e7eb", "#6b7280", 10, 2)
+    s.add(f'<circle cx="{ox+80}" cy="230" r="44" fill="#9ca3af" stroke="#374151" stroke-width="3"/>')
+    # 3 pins bottom: A C B ; 2 pins top: switch
+    xa, xcm, xb = ox + 40, ox + 80, ox + 120
+    for x, n in [(xa, "A"), (xcm, "C"), (xb, "B")]:
+        s.pin(x, 310)
+        s.text(x, 300, n, 14, "middle", "bold")
+    s.line([(xa, 310), (xa, 350), (xa - 20, 350)], P["purple"])
+    s.tag(xa - 20, 350, clk, P["purple"], "end", 14)
+    s.line([(xb, 310), (xb, 350), (xb + 20, 350)], P["orange"])
+    s.tag(xb + 20, 350, dt, P["orange"], "start", 14)
+    s.line([(xcm, 310), (xcm, 392)], GND, 4, "10 6")
+    s.tag(xcm, 406, "GND bus", GND, "middle", 14)
+    for i, (n, t, col) in enumerate([("S1", sw, P["blue"]), ("S2", "GND bus", GND)]):
+        x = ox + 60 + 40 * i
+        s.pin(x, 150)
+        s.text(x, 172, n, 13, "middle", "bold")
+        s.line([(x, 150), (x, 132 - 0)], col, 4, "10 6" if col == GND else None)
+    s.tag(ox + 60 - 8, 124, sw, P["blue"], "end", 14)
+    s.tag(ox + 100 + 8, 124, "GND bus", GND, "start", 14)
+    s.add("</g>")
+    s.text(ox, 470, "Middle pin C = common → GND.", 14, fill="#374151")
+    s.text(ox, 490, "Internal pull-ups are enabled in firmware.", 14, fill="#374151")
+    s.text(40, 470, "Knob turns the wrong way? Set ENCODER_REVERSE 1", 14, fill="#374151")
+    s.text(40, 490, "(or swap the CLK/DT wires).", 14, fill="#374151")
+    s.text(40, 530, "Without an encoder (HAS_ENCODER 0) there is no knob volume, combo layer or menu;", 14, fill="#374151")
+    s.text(40, 550, "MynouPAD Studio hides those options automatically.", 14, fill="#374151")
+    return s
+
+
+def draw_buzzer():
+    s = Svg(440)
+    header(s, "6 · Passive buzzer", False, f"HAS_BUZZER · PIN_BUZZER ({gpio(C('PIN_BUZZER'))})",
+           "two short beeps at power-up.")
+    s.add('<circle cx="140" cy="200" r="56" fill="#111827" stroke="#374151" stroke-width="3"/>')
+    s.add('<circle cx="140" cy="200" r="10" fill="#374151"/>')
+    s.text(140, 290, "passive buzzer", 14, "middle", "bold")
+    s.pin(196, 175); s.text(214, 168, "+", 18, weight="bold")
+    s.pin(196, 225); s.text(214, 248, "−", 18, weight="bold")
+    s.line([(196, 175), (330, 175)], P["orange"])
+    s.rect(330, 165, 90, 20, "#fde68a", "#92400e", 3, 2)
+    s.text(375, 158, "100 Ω", 15, "middle", "bold")
+    s.line([(420, 175), (560, 175)], P["orange"])
+    s.tag(560, 175, gpio(C("PIN_BUZZER")), P["orange"])
+    s.line([(196, 225), (560, 225)], GND, 4, "10 6")
+    s.tag(560, 225, "GND bus", GND)
+    s.text(40, 330, "• Must be PASSIVE: the firmware plays tones (an active buzzer only clicks).", 15, fill="#374151")
+    s.text(40, 354, "• The 100 Ω resistor protects the pin from magnetic buzzers (16–42 Ω).", 15, fill="#374151")
+    return s
+
+
+def draw_motor():
+    s = Svg(560)
+    header(s, "7 · Vibration motor (haptic feedback)", False, f"HAS_MOTOR · PIN_MOTOR ({gpio(C('PIN_MOTOR'))})",
+           "a short buzz on every key press.")
+    mx = 220
+    s.tag(mx, 112, "3V3 bus", V33, "start")
+    s.line([(mx + 10, 126), (mx + 10, 160)], V33)
+    s.line([(mx + 10, 140), (mx + 90, 140), (mx + 90, 160)], V33)
+    s.add(f'<circle cx="{mx+10}" cy="185" r="24" fill="#fdf2f8" stroke="{P["purple"]}" stroke-width="3"/>')
+    s.text(mx + 10, 192, "M", 18, "middle", "bold", P["purple"])
+    s.add(f'<path d="M{mx+80},{198} L{mx+100},{198} L{mx+90},{180} Z" fill="#111827"/>')
+    s.add(f'<line x1="{mx+80}" y1="178" x2="{mx+100}" y2="178" stroke="#111827" stroke-width="3.5"/>')
+    s.line([(mx + 90, 160), (mx + 90, 176)], V33, 3)
+    s.line([(mx + 90, 200), (mx + 90, 230), (mx + 10, 230)], P["purple"], 3)
+    s.text(mx + 110, 186, "1N4148 / 1N5819", 14, weight="bold")
+    s.text(mx + 110, 204, "band towards 3V3", 14, fill="#4b5563")
+    s.line([(mx + 10, 209), (mx + 10, 262)], P["purple"])
+    s.dot(mx + 10, 230, P["purple"])
+    # NPN, base on right
+    s.add(f'<circle cx="{mx+20}" cy="292" r="30" fill="#fff" stroke="#111827" stroke-width="2.5"/>')
+    s.add(f'<line x1="{mx+34}" y1="274" x2="{mx+34}" y2="310" stroke="#111827" stroke-width="4"/>')
+    s.add(f'<line x1="{mx+34}" y1="282" x2="{mx+10}" y2="262" stroke="#111827" stroke-width="3"/>')
+    s.add(f'<line x1="{mx+34}" y1="302" x2="{mx+10}" y2="322" stroke="#111827" stroke-width="3"/>')
+    s.add(f'<path d="M{mx+10},322 l11,-1 l-5,-9 Z" fill="#111827"/>')
+    s.text(mx - 4, 262, "C", 14, "end", "bold"); s.text(mx - 4, 330, "E", 14, "end", "bold"); s.text(mx + 44, 320, "B", 14, weight="bold")
+    s.line([(mx + 10, 322), (mx + 10, 360)], GND, 4, "10 6")
+    s.tag(mx + 10, 374, "GND bus", GND, "end")
+    s.line([(mx + 34, 292), (mx + 90, 292)], P["green"])
+    s.rect(mx + 90, 282, 80, 20, "#fde68a", "#92400e", 3, 2)
+    s.text(mx + 130, 275, "1 kΩ", 15, "middle", "bold")
+    s.line([(mx + 170, 292), (mx + 250, 292)], P["green"])
+    s.tag(mx + 250, 292, gpio(C("PIN_MOTOR")), P["green"])
+    s.text(40, 200, "coin motor", 14, weight="bold")
+    s.text(40, 218, "3 V, 60–100 mA", 14, fill="#4b5563")
+    s.text(40, 300, "NPN transistor", 14, weight="bold")
+    # TO-92 insets
+    ix, iy = 600, 330
+    s.rect(ix - 20, iy - 230, 278, 300, "#f9fafb", "#d1d5db", 10, 1.5)
+    s.text(ix + 119, iy - 204, "Transistor legs (TO-92)", 15, "middle", "bold")
+    s.text(ix + 119, iy - 184, "flat face towards you, legs down", 13, "middle", fill="#4b5563")
+    for k, (name, order) in enumerate([("PN2222A / S8050", "E B C"), ("BC337", "C B E")]):
+        x = ix + 10 + k * 130
+        s.add(f'<path d="M{x},{iy-80} v-50 q0,-20 20,-20 h40 q20,0 20,20 v50 Z" fill="#1f2937"/>')
+        s.text(x + 40, iy - 108, "flat face", 11, "middle", fill="#d1d5db")
+        for j, leg in enumerate(order.split()):
+            lx = x + 16 + j * 24
+            s.add(f'<line x1="{lx}" y1="{iy-80}" x2="{lx}" y2="{iy-30}" stroke="#9ca3af" stroke-width="4"/>')
+            s.text(lx, iy - 12, leg, 16, "middle", "bold")
+        s.text(x + 40, iy + 14, name, 13, "middle", "bold")
+    s.text(40, 430, "• Never wire the motor straight to the GPIO: a pin gives ~20 mA, the motor needs 60–100 mA.", 15, fill="#374151")
+    s.text(40, 454, "• A 3 V coin motor runs from the 3V3 bus (on 5V it would run too hard).", 15, fill="#374151")
+    s.text(40, 478, "• Optional: a 100 nF capacitor across the motor reduces electrical noise.", 15, fill="#374151")
+    return s
+
+
+def main():
+    global PIN_LED_ONBOARD
+    PIN_LED_ONBOARD = C("PIN_NEO_RGB")
+    out = [("01-board.svg", draw_board()), ("02-power.svg", draw_power())]
+    out.append(("03-keys-matrix.svg", draw_matrix()))
+    out.append(("03b-keys-direct.svg", draw_direct()))
+    out += [("04-oled.svg", draw_oled()), ("05-encoder.svg", draw_encoder()),
+            ("06-buzzer.svg", draw_buzzer()), ("07-motor.svg", draw_motor())]
+    for name, svg in out:
+        svg.save(name)
+
+
+if __name__ == "__main__":
+    main()

@@ -2,145 +2,63 @@
   <img src="assets/mascot.svg" alt="MynouPAD Mascot" width="110" />
 </p>
 
-<h1 align="center">MynouPAD S3 — Master Console v7.3</h1>
+<h1 align="center">MynouPAD S3</h1>
 
 <p align="center">
-  ESP32-S3 programmable macro pad: 9 keys + rotary knob + OLED, native USB keyboard/media keys,
-  DuckyScript macros edited from a web page, and optional Home Assistant and PC volume integration.
+  A DIY macro pad on an ESP32-S3: your keys, your modules, your pins.<br>
+  It's a normal USB keyboard to the PC, and you edit the macros from a web page.
 </p>
 
 <p align="center">
-  <a href="../../actions/workflows/build.yml"><img src="../../actions/workflows/build.yml/badge.svg" alt="Build firmware"></a>
+  <a href="../../actions/workflows/build.yml"><img src="../../actions/workflows/build.yml/badge.svg" alt="Build"></a>
+</p>
+
+<p align="center">
+  <img src="assets/studio/studio-guide.png" alt="MynouPAD Studio: pick a key, name it, write the macro, save, test" width="100%">
 </p>
 
 ---
 
 ## Contents
 
-1. [What it does](#what-it-does)
-2. [Parts list](#parts-list)
-3. [Wiring](#wiring)
-4. [Build and flash the firmware](#build-and-flash-the-firmware)
-5. [First boot](#first-boot)
-6. [Using the pad](#using-the-pad)
-7. [Writing macros (DuckyScript)](#writing-macros-duckyscript)
-8. [PC volume bridge (optional, Windows)](#pc-volume-bridge-optional-windows)
-9. [Home Assistant (optional)](#home-assistant-optional)
-10. [Configuration reference](#configuration-reference)
-11. [REST API](#rest-api)
-12. [Security notes](#security-notes)
-13. [Troubleshooting](#troubleshooting)
+1. [Choose your build](#1-choose-your-build)
+2. [Flash the bare board first](#2-flash-the-bare-board-first)
+3. [Tell the firmware what you built](#3-tell-the-firmware-what-you-built)
+4. [Wire it, one module at a time](#4-wire-it-one-module-at-a-time)
+5. [Configure it in MynouPAD Studio](#5-configure-it-in-mynoupad-studio)
+6. [Using the pad](#using-the-pad) · [Macros](#writing-macros-duckyscript) · [PC volume bridge](#pc-volume-bridge-optional-windows) · [Home Assistant](#home-assistant-optional)
+7. [Configuration reference](#configuration-reference) · [REST API](#rest-api) · [Security](#security-notes) · [Troubleshooting](#troubleshooting)
 
 ---
 
-## What it does
+## 1. Choose your build
 
-- **9 programmable keys** (3×3). Each key has two macros: a *normal* one and a *combo* one (key pressed while holding the knob) — 18 macros in total.
-- **Rotary knob**: turn = PC volume, tap = mute, hold 0.6 s = on-screen macro menu.
-- **USB keyboard + media keys**: the pad is a normal USB keyboard to the PC. No drivers.
-- **MynouPAD Studio** (`http://mynoupad.local`): web page to write macros, name keys and test them.
-- **OLED** shows the PC volume (with the PC bridge), the macro that just ran, and the menu.
-- **Optional**: Home Assistant control in both directions, vibration motor and buzzer feedback.
+Only the board and some keys are required. Everything else is optional, and the firmware and the web page
+adapt to what you install.
 
-```
- ┌──────────── PC ────────────┐        USB (native port)        ┌─────── MynouPAD ───────┐
- │ keyboard / media keys  ◄───┼─────────────────────────────────┼── keys, knob            │
- │ sync_volume.py (optional) ─┼── "V<volume>" over USB serial ─►│ OLED shows volume       │
- └────────────────────────────┘                                 │                         │
- ┌──── Browser / Home Assistant ────┐          Wi-Fi            │ Web Studio + REST API   │
- │ edit macros, trigger keys    ◄───┼──────────────────────────►│ HA_TOGGLE / HA_SERVICE  │
- └──────────────────────────────────┘                           └─────────────────────────┘
-```
+| Part | Required? | What it gives you | Without it | Turn off with |
+| :--- | :-: | :--- | :--- | :--- |
+| **ESP32-S3 board** with native USB (reference: DevKitC-1 **N16R8**) | ✅ | USB keyboard, Wi-Fi, web page | — | — |
+| **Key switches** (1–16), as a matrix or wired directly | ✅ | macros | — | — |
+| 1N4148 diodes, one per key | matrix only, optional | press 3+ keys at once without ghost keys | rare ghost keys | — |
+| **Rotary encoder** (KY-040 module or bare EC11) | optional | volume knob, mute, **combo layer**, on-screen menu | no knob, no combo layer, no menu | `HAS_ENCODER 0` |
+| **OLED 0.96" SSD1306 I2C** | optional | volume, last macro, menu, IP address | no screen (the Studio shows everything) | `HAS_OLED 0` |
+| **Passive buzzer** + 100 Ω resistor | optional | beeps | silent | `HAS_BUZZER 0` |
+| **Coin vibration motor** + NPN transistor + 1 kΩ + diode | optional | haptic feedback | no vibration | `HAS_MOTOR 0` |
+| RGB LED | on the board | status colour | — | `HAS_RGB_LED 0` |
+| PC volume bridge (Windows program) | optional | the OLED shows the PC volume | OLED shows "Pronto" + IP | `ENABLE_PC_BRIDGE 0` |
+| Home Assistant | optional | macros control your smart home | — | `ENABLE_HOME_ASSISTANT 0` |
 
----
-
-## Parts list
-
-| Qty | Part | Notes |
-| :-: | :--- | :--- |
-| 1 | **ESP32-S3-DevKitC-1 N16R8** (16 MB flash, 8 MB PSRAM) | Must be an S3 with **native USB**. Clones are fine. |
-| 1 | SSD1306 OLED 0.96" 128×64, **I2C** (4 pins) | Address `0x3C` (most modules). |
-| 9 | Mechanical key switches + keycaps | Any MX-style switch. |
-| 9 | 1N4148 diodes | Optional — only needed if you want to press several keys at once. |
-| 1 | Rotary encoder with push button (KY-040 module or bare EC11) | |
-| 1 | **Passive** buzzer (or small piezo disc) | Must be *passive*: the firmware plays tones. |
-| 1 | Coin vibration motor (3 V) | Optional. **Needs a driver**, see below. |
-| 1 | NPN transistor (2N2222, BC337, S8050) + 1 kΩ resistor + 1N4148/1N5819 diode | Motor driver. |
-| — | Wires, perfboard or PCB, enclosure | |
-
-The RGB status LED is the one already on the DevKitC-1 board.
+**Other ESP32-S3 boards** work if they have native USB. Boards with less flash (N8, N8R2…) need a different
+`board_build.partitions` / `memory_type` in `platformio.ini`.
 
 ---
 
-## Wiring
+## 2. Flash the bare board first
 
-<p align="center">
-  <a href="assets/wiring.svg"><img src="assets/wiring.svg" alt="MynouPAD wiring diagram (top view)" width="100%"></a>
-</p>
+Before soldering anything, check that the board, the build and your Wi-Fi work.
 
-<sub>Click the image to open it full size. It is generated by <code>tools/gen_wiring.py</code>.</sub>
-
-Everything runs at **3.3 V** from the board's `3V3` pin, except the motor (3V3 or 5V, through the transistor).
-
-| Part | Part pin | ESP32-S3 pin | Notes |
-| :--- | :--- | :--- | :--- |
-| OLED | VCC / GND | `3V3` / `GND` | |
-| OLED | SDA / SCL | `GPIO8` / `GPIO9` | |
-| Encoder | CLK / DT | `GPIO1` / `GPIO2` | If the volume goes the wrong way, swap these two wires. |
-| Encoder | SW | `GPIO4` | Internal pull-up enabled. |
-| Encoder | `+` / GND | `3V3` / `GND` | **KY-040: use 3V3, never 5V** — its pull-ups would put 5 V on the GPIOs. |
-| Key matrix | Rows (top → bottom) | `GPIO7`, `GPIO6`, `GPIO5` | |
-| Key matrix | Columns (left → right) | `GPIO15`, `GPIO16`, `GPIO17` | Internal pull-ups enabled. |
-| Buzzer | `+` / `−` | `GPIO10` / `GND` | Piezo: direct. Magnetic buzzer: use a transistor like the motor. |
-| Motor | via driver | `GPIO18` | **Never connect the motor directly to the GPIO.** |
-| RGB LED | on-board | `GPIO48` | Board **v1.1** has the LED on `GPIO38`: change `PIN_NEO_RGB` in `src/MynouPAD.cpp`. |
-
-Pins 19/20 (USB), 35–37 (PSRAM) and the strapping pins 0/3/45/46 are deliberately unused.
-
-### Key matrix
-
-Physical layout as seen from the top (like a numeric keypad):
-
-```
-            GPIO15  GPIO16  GPIO17
-              │       │       │
- GPIO7 ──────[7]─────[8]─────[9]      top row
- GPIO6 ──────[4]─────[5]─────[6]
- GPIO5 ──────[1]─────[2]─────[3]      bottom row
-```
-
-Each switch connects its **row** wire to its **column** wire. If you use diodes, put one in series with each
-switch with the **band (cathode) on the row side**:
-
-```
- column ──── switch ────|>|──── row        (|>| = 1N4148, band towards the row)
-```
-
-### Vibration motor driver
-
-A coin motor draws 60–100 mA; a GPIO pin can safely give about 20 mA.
-
-```
- 3V3 (or 5V) ───────┬────────────┐
-                    │            │
-                 [MOTOR]     1N4148 / 1N5819   (band towards 3V3/5V)
-                    │            │
-                    ├────────────┘
-                    │
-                  C │
- GPIO18 ──[1kΩ]── B │  NPN (2N2222 / BC337 / S8050)
-                  E │
-                    │
- GND ───────────────┘
-```
-
-Ready-made "vibration motor modules" already include this circuit: connect their `IN` to `GPIO18`.
-
----
-
-## Build and flash the firmware
-
-### 1. Get the code and create your settings file
+**a. Get the code and create your settings file**
 
 ```bash
 git clone https://github.com/Mynoush/MynouPAD.git
@@ -148,26 +66,34 @@ cd MynouPAD
 cp src/secrets.h.example src/secrets.h      # Windows: copy src\secrets.h.example src\secrets.h
 ```
 
-Edit `src/secrets.h`: Wi-Fi name and password (2.4 GHz network), and turn the optional features on or off
-(see [Configuration reference](#configuration-reference)). `secrets.h` is ignored by git.
+Edit `src/secrets.h` and fill in your Wi-Fi name and password (a 2.4 GHz network). Turn off
+`ENABLE_HOME_ASSISTANT` and `ENABLE_PC_BRIDGE` if you don't want them. `secrets.h` is never committed.
 
-### 2a. Option A — PlatformIO (recommended)
+**b. Build and upload.** Pick one of the two options.
 
-Everything (board, partition table, libraries) is already in `platformio.ini`.
+<details open>
+<summary><b>Option A: PlatformIO (recommended)</b></summary>
 
-1. Install [VS Code](https://code.visualstudio.com/) + the **PlatformIO IDE** extension, or the CLI (`pip install platformio`).
-2. Open the `MynouPAD` folder.
-3. Connect the board and run **Upload** (`pio run -t upload`).
+1. Install [VS Code](https://code.visualstudio.com/) with the **PlatformIO IDE** extension, or the CLI (`pip install platformio`).
+2. Open the `MynouPAD` folder and connect the board through the port marked **USB**.
+3. Click **Upload**, or run `pio run -t upload`. The first build downloads the toolchain and takes a few minutes.
 
-The first build downloads the toolchain and takes several minutes.
+Everything else (board, partitions, libraries) is already in `platformio.ini`.
+</details>
 
-### 2b. Option B — Arduino IDE 2.x
+<details>
+<summary><b>Option B: Arduino IDE 2.x</b></summary>
 
-1. Install the **esp32 by Espressif Systems** core, version **3.x** (Boards Manager).
-2. Install these libraries (Library Manager): *Adafruit GFX Library*, *Adafruit SSD1306*, *Adafruit NeoPixel*,
-   *ESP32Encoder* (**6.x**), *ArduinoJson* (**7.x**), *ESP Async WebServer* and *Async TCP* (both by **ESP32Async**).
-3. Open `MynouPAD.ino` (the folder must be named `MynouPAD`).
-4. **Tools** menu:
+1. In the Boards Manager, install **esp32 by Espressif Systems**, version **3.x**.
+2. In the Library Manager, install:
+   - *Adafruit GFX Library*
+   - *Adafruit SSD1306*
+   - *Adafruit NeoPixel*
+   - *ESP32Encoder* (**6.x**)
+   - *ArduinoJson* (**7.x**)
+   - *ESP Async WebServer* and *Async TCP*, both by **ESP32Async**
+3. Open `MynouPAD.ino`. The folder must be named `MynouPAD`.
+4. Set the **Tools** menu as below and click **Upload**.
 
 | Setting | Value |
 | :--- | :--- |
@@ -178,53 +104,154 @@ The first build downloads the toolchain and takes several minutes.
 | Partition Scheme | **16M Flash (3MB APP/9.9MB FATFS)** |
 | PSRAM | OPI PSRAM |
 
-> If the partition scheme is wrong, the pad works but **macros are never saved** (the serial log shows `FFat Error`).
+> If the partition scheme is wrong, macros are never saved and the serial log shows `FFat Error`.
+</details>
 
-### Which USB port?
+If the upload fails, hold **BOOT**, tap **RST**, release **BOOT** and try again. Tap **RST** after it finishes.
 
-The DevKitC-1 has two USB-C ports. **Always use the one labelled `USB`** (native USB) for normal use — the
-keyboard does not exist on the `UART`/`COM` port.
+**c. Check that it worked**
 
-If an upload fails ("no serial port" / "failed to connect"): hold **BOOT**, tap **RST**, release **BOOT**,
-then upload again. After uploading, tap **RST** once.
+- The RGB LED on the board lights up.
+- The PC detects a new keyboard.
+- The serial monitor prints `Wi-Fi connected: 192.168.x.x`. Open it with `pio device monitor`, or the Serial
+  Monitor in the Arduino IDE at 115200 baud.
+- That address, or **`http://mynoupad.local`**, opens MynouPAD Studio.
 
-Prebuilt binaries from every commit are available under **Actions → Build firmware → Artifacts**.
+> The binaries attached to the CI runs (Actions → Build) are only build checks. They contain placeholder
+> Wi-Fi settings, so build the firmware yourself.
 
 ---
 
-## First boot
+## 3. Tell the firmware what you built
 
-1. The OLED types `MynouPAD`, shows the mascot and the buzzer beeps twice.
-2. The pad joins Wi-Fi (up to 8 s; it keeps retrying in the background every 30 s if it fails).
-3. Open **`http://mynoupad.local`** in a browser on the same network.
-   If `.local` names don't work on your PC (common on Android and some Windows setups), use the IP address:
-   it is shown on the OLED when `ENABLE_PC_BRIDGE` is `0`, printed on the serial monitor at 115200 baud, or
-   listed in your router.
-4. In MynouPAD Studio, click a key, give it a name, write a macro, press **Salvar na Flash**, then **▶ Testar Agora**.
+Pins and modules are set in `src/config.h`. **Don't edit it.** Instead, create `src/user_config.h` (copy
+`src/user_config.h.example`, which is ignored by git) and redefine only what differs from the reference build:
 
-What the OLED shows when idle:
+```cpp
+// src/user_config.h — example: 4×3 keys, no OLED, no motor
+#define MATRIX_ROWS 3
+#define MATRIX_COLS 4
+#define MATRIX_ROW_PINS { 7, 6, 5 }          // top -> bottom
+#define MATRIX_COL_PINS { 15, 16, 17, 11 }   // left -> right
+#define HAS_OLED  0
+#define HAS_MOTOR 0
+```
 
-| `ENABLE_PC_BRIDGE` | Bridge running on the PC | OLED |
-| :-: | :-: | :--- |
-| 1 | no | "Aguardando Python" + spinner |
-| 1 | yes | PC volume (number + bar), or MUTE |
-| 0 | — | "Pronto" + IP address |
+```cpp
+// src/user_config.h — example: 6 keys wired directly (no diodes), no knob
+#define KEY_WIRING         KEY_WIRING_DIRECT
+#define DIRECT_KEY_PINS    { 5, 6, 7, 15, 16, 17 }   // key 1, key 2, ...
+#define DIRECT_LAYOUT_COLS 3
+#define HAS_ENCODER 0
+```
+
+**Which GPIOs can I use?** Any free pin on the board except these:
+
+| Avoid | Why |
+| :--- | :--- |
+| 0, 3, 45, 46 | boot strapping pins: the board may not start |
+| 19, 20 | USB D− / D+ (the keyboard itself) |
+| 26–32 | internal flash |
+| 33–37 | octal PSRAM on N16R8/N8R8 boards |
+| 43, 44 | UART0 (serial TX/RX) |
+| 48 (or 38 on v1.1) | on-board RGB LED, unless `HAS_RGB_LED 0` |
+
+Upload again after changing `user_config.h`. To get wiring diagrams that match **your** pins, run
+`python tools/gen_wiring.py my_diagrams/`.
+
+---
+
+## 4. Wire it, one module at a time
+
+Add one module, power up, and run its **✓ Check** before adding the next one. Then you always know which wire
+is to blame. Each wire is labelled at both ends. Dashed lines are GND, and a dot means two wires are joined.
+The diagrams below match the reference build. If you changed pins, regenerate them with
+`python tools/gen_wiring.py`.
+
+### Board pinout and power
+
+<img src="assets/wiring/01-board.svg" alt="Board pinout with the pins used by the reference build" width="100%">
+
+The board has only one 3V3 pin, and every module needs 3V3 and GND. Use a **bus**: a perfboard strip or a
+breadboard rail fed by the board's 3V3 pin, plus another one for GND.
+
+<img src="assets/wiring/02-power.svg" alt="3V3 and GND bus" width="100%">
+
+### Keys (required)
+
+The **matrix** saves pins (9 keys use 6 GPIOs). Rows and columns can be any size up to 16 keys.
+
+<img src="assets/wiring/03-keys-matrix.svg" alt="Key matrix wiring" width="100%">
+
+**Direct wiring** is the simplest: each key goes between its own GPIO and GND, with no diodes. It suits
+builds of up to about 12 keys.
+
+<img src="assets/wiring/03b-keys-direct.svg" alt="Direct key wiring" width="100%">
+
+### OLED (optional)
+
+<img src="assets/wiring/04-oled.svg" alt="OLED wiring" width="100%">
+
+### Rotary encoder (optional)
+
+<img src="assets/wiring/05-encoder.svg" alt="Rotary encoder wiring: KY-040 or bare EC11" width="100%">
+
+### Buzzer (optional)
+
+<img src="assets/wiring/06-buzzer.svg" alt="Buzzer wiring" width="100%">
+
+### Vibration motor (optional)
+
+<img src="assets/wiring/07-motor.svg" alt="Vibration motor driver" width="100%">
+
+**Assembly tips**
+
+- Solder headers to the board and use a perfboard. On a breadboard, the DevKitC-1 covers both rails, so
+  run the 3V3 and GND buses on a second breadboard.
+- Thin wire (26–30 AWG) is enough for every connection.
+- Solder the key switches first, then the diodes. Test the keys (section 2c) before adding the modules.
+
+---
+
+## 5. Configure it in MynouPAD Studio
+
+Open `http://mynoupad.local`, or the IP from the serial monitor, on any device on the same network:
+
+1. Click a key.
+2. Give it a name.
+3. Write a macro, or tap a ready-made command.
+4. Click **Salvar na Flash** (save).
+5. Click **▶ Testar Agora** (test).
+
+The macro is stored on the pad and works on any PC.
+
+The page reads your hardware configuration and shows only what your build has:
+
+<img src="assets/studio/studio-adapts.png" alt="MynouPAD Studio adapts to each build: reference, minimal and phone" width="100%">
 
 ---
 
 ## Using the pad
 
-| Action | Result |
-| :--- | :--- |
-| Press a key | Runs its **normal** macro (`/macro_N.txt`). If the key has no macro, it types its digit (1–9). |
-| Hold the knob + press a key | Runs the key's **combo** macro (`/combo_N.txt`). |
-| Turn the knob | Volume up / down on the PC. |
-| Tap the knob | Mute / unmute. |
-| Hold the knob 0.6 s | Opens the **macro menu** on the OLED: turn to choose, press to run. Closes after 5 s or on another long press. |
+| Action | Result | Needs |
+| :--- | :--- | :--- |
+| Press a key | Runs its **normal** macro. Keys 1–9 with no macro type their own digit. | keys |
+| Hold the knob + press a key | Runs the key's **combo** macro: a second layer of macros. | encoder |
+| Turn the knob | Volume up / down | encoder |
+| Tap the knob | Mute / unmute | encoder |
+| Hold the knob 0.6 s | **Macro menu** on the OLED: turn to choose, press to run. Closes after 5 s. | encoder + OLED |
 
-RGB LED: dim yellow = waiting for the PC bridge · blue = ready · red = PC muted · light green flash = key pressed.
+**RGB LED:**
+- dim yellow: waiting for the PC bridge
+- blue: ready
+- red: PC muted
+- green flash: key pressed
 
-Vibration patterns: short = key/macro · double = combo macro or menu opened · long = macro not found · tick = knob.
+**Vibration:**
+- short: key or macro
+- double: combo macro or menu opened
+- long: macro not found
+- tick: knob
 
 ---
 
@@ -270,28 +297,32 @@ the macro reports success. Key combos with letters, digits, and the special keys
 
 ## PC volume bridge (optional, Windows)
 
-`bridge/sync_volume.py` reads the Windows volume and sends it to the pad so the OLED can show it.
-It finds the pad automatically by its USB ID and reconnects if you unplug it.
+A small Windows program that sends the PC volume to the pad, so the OLED shows it. Windows notifies it
+whenever the volume or mute changes, it follows you when you switch between headphones and speakers, and it
+reconnects by itself if you unplug the pad.
 
-```bash
-cd bridge
-pip install -r requirements.txt
-python sync_volume.py              # or: python sync_volume.py --port COM7
-python sync_volume.py --list-ports # if auto-detection fails, find the pad's VID/PID here
-```
+**Install once.** It then starts at every logon, with no admin rights needed:
 
-Run it automatically (pick one):
+- **With the .exe:** download `mynoupad-bridge-windows` from the latest successful run in
+  **Actions → Build**, unzip it, then right-click `install.ps1` → **Run with PowerShell**.
+- **With Python:** run the commands below.
 
-- **At logon (recommended):** press `Win+R`, type `shell:startup`, and create a shortcut there to
-  `pythonw.exe "C:\path\to\MynouPAD\bridge\sync_volume.py"` (`pythonw` runs without a console window).
-- **Started by the pad:** build the firmware with `ENABLE_BRIDGE_HOTKEY 1`. After boot the pad presses
-  `CTRL+ALT+SHIFT+M` (up to 3 times) until the bridge answers. Create a desktop shortcut to the command above,
-  open its **Properties → Shortcut key** and press `Ctrl+Alt+Shift+M`. Only one copy of the bridge runs at a time.
+  ```powershell
+  cd bridge
+  pip install -r requirements.txt
+  powershell -ExecutionPolicy Bypass -File install.ps1
+  ```
 
-Don't want the bridge? Set `ENABLE_PC_BRIDGE 0` — the pad works the same, the OLED just shows "Pronto" and the IP.
+To uninstall, run `install.ps1 -Uninstall`. The log is at `%LOCALAPPDATA%\MynouPAD\bridge.log`. If the pad
+isn't found automatically, run `python sync_volume.py --list-ports` and then `--port COMx`.
 
-Protocol (for macOS/Linux ports of the bridge): send `V<0-100>\n` when the volume changes and `V-1\n` when muted,
-at 115200 baud on the pad's USB serial port.
+Don't want the bridge? Set `ENABLE_PC_BRIDGE 0`. The pad works the same, and the OLED shows "Pronto" and the IP.
+
+**Protocol**, if you want to write a bridge for macOS or Linux: at 115200 baud on the pad's USB serial port,
+send `V<0-100>\n` when the volume changes and `V-1\n` when muted.
+
+> Older builds launched the bridge with a `CTRL+ALT+SHIFT+M` shortcut sent by the pad. That is still
+> available as `ENABLE_BRIDGE_HOTKEY 1` but is off by default. Logon start is more reliable.
 
 ---
 
@@ -354,31 +385,43 @@ data:
 
 ## Configuration reference
 
-All options live in `src/secrets.h`:
+**`src/secrets.h`** holds your network and services (copy it from `secrets.h.example`):
 
 | Option | Default | Meaning |
 | :--- | :--- | :--- |
-| `SECRET_WIFI_SSID` / `SECRET_WIFI_PASSWORD` | — | 2.4 GHz Wi-Fi network. |
-| `ENABLE_HOME_ASSISTANT` | `1` | `0` disables all Home Assistant calls. |
-| `SECRET_HA_URL` / `SECRET_HA_TOKEN` | — | Home Assistant address and `Bearer <token>`. |
-| `ENABLE_PC_BRIDGE` | `1` | `0` = don't wait for the PC bridge; OLED shows "Pronto" + IP. |
-| `ENABLE_BRIDGE_HOTKEY` | `0` in the example, `1` if missing | Send `CTRL+ALT+SHIFT+M` after boot to launch the bridge. |
-| `SECRET_WEB_USER` / `SECRET_WEB_PASSWORD` | empty | Login for MynouPAD Studio and the API. Empty = no login. |
-| `KEYBOARD_LAYOUT` | not set (US) | Layout used by `STRING`, e.g. `KeyboardLayout_pt_BR`. |
+| `SECRET_WIFI_SSID` / `SECRET_WIFI_PASSWORD` | — | 2.4 GHz Wi-Fi network |
+| `ENABLE_HOME_ASSISTANT` | `1` | `0` disables all Home Assistant calls |
+| `SECRET_HA_URL` / `SECRET_HA_TOKEN` | — | Home Assistant address and `Bearer <token>` |
+| `ENABLE_PC_BRIDGE` | `1` | `0` = no PC bridge; the OLED shows "Pronto" + IP |
+| `ENABLE_BRIDGE_HOTKEY` | `0` | legacy: send `CTRL+ALT+SHIFT+M` after boot to launch the bridge |
+| `SECRET_WEB_USER` / `SECRET_WEB_PASSWORD` | empty | login for MynouPAD Studio and the API |
+| `KEYBOARD_LAYOUT` | US | layout used by `STRING`, e.g. `KeyboardLayout_pt_BR` |
 
-Hardware pins are at the top of `src/MynouPAD.cpp` (`PIN_*`, `pins_matrix_rows`, `pins_matrix_cols`).
+**`src/user_config.h`** holds your hardware. The defaults are in `src/config.h`:
+
+| Option | Default | Meaning |
+| :--- | :--- | :--- |
+| `KEY_WIRING` | `KEY_WIRING_MATRIX` | or `KEY_WIRING_DIRECT` |
+| `MATRIX_ROWS` / `MATRIX_COLS` | `3` / `3` | up to 16 keys |
+| `MATRIX_ROW_PINS` / `MATRIX_COL_PINS` | `{7,6,5}` / `{15,16,17}` | rows top → bottom, columns left → right |
+| `DIRECT_KEY_PINS` / `DIRECT_LAYOUT_COLS` | `{5,6,7,15,16,17}` / `3` | key 1, key 2, …; keys per row in the Studio |
+| `HAS_OLED`, `OLED_I2C_ADDR`, `PIN_I2C_SDA`, `PIN_I2C_SCL` | `1`, `0x3C`, `8`, `9` | OLED |
+| `HAS_ENCODER`, `PIN_ENC_CLK`, `PIN_ENC_DT`, `PIN_ENC_SW`, `ENCODER_REVERSE` | `1`, `1`, `2`, `4`, `0` | rotary encoder |
+| `HAS_BUZZER`, `PIN_BUZZER` | `1`, `10` | passive buzzer |
+| `HAS_MOTOR`, `PIN_MOTOR` | `1`, `18` | vibration motor driver |
+| `HAS_RGB_LED`, `PIN_NEO_RGB`, `RGB_BRIGHTNESS` | `1`, `48`, `15` | status LED (`38` on DevKitC-1 v1.1) |
 
 ---
 
 ## REST API
 
 Endpoints that change something require **POST** and the header **`X-MynouPAD: 1`**.
-Parameters are form fields (`application/x-www-form-urlencoded`). Keys are `1`–`9`; `mode` is `macro` or `combo`.
+Parameters are form fields (`application/x-www-form-urlencoded`). Keys are `1`…number of keys; `mode` is `macro` or `combo`.
 
 | Method | Path | Parameters | Description |
 | :--- | :--- | :--- | :--- |
 | GET | `/` | | MynouPAD Studio |
-| GET | `/api/status` | | Telemetry, flash usage, stored macros and labels (JSON) |
+| GET | `/api/status` | | Telemetry, flash usage, stored macros, labels and hardware (`hw`: keys, layout, modules) |
 | GET | `/get_macro` | `btn`, `mode` | Read a macro (204 if empty) |
 | POST | `/save` | `btn`, `script`, `isCombo` (optional) | Omit the `isCombo` form field for normal macros; include it with any value for combo macros (the value is ignored). An empty `script` deletes the selected macro. |
 | POST | `/api/labels` | `key` (`macro_5`/`combo_5`), `label` | Set a key name (max 20 chars; empty removes) |
@@ -410,29 +453,35 @@ The pad types on your PC, so anyone who can reach its web page can type on your 
 | PC doesn't see a keyboard | Use the board's **`USB`** port, not `UART`/`COM`. Check *USB Mode = USB-OTG (TinyUSB)*. |
 | Upload fails | Hold BOOT, tap RST, release BOOT, upload again; tap RST afterwards. |
 | Macros disappear / Studio says "Erro ao salvar" | Wrong partition scheme. Use *16M Flash (3MB APP/9.9MB FATFS)* (already set in `platformio.ini`). |
-| OLED stays black | Check SDA=8/SCL=9 and 3V3. Some modules use address `0x3D`: change `OLED_I2C_ADDR`. |
-| OLED stuck on "Aguardando Python" | Start `bridge/sync_volume.py`, or set `ENABLE_PC_BRIDGE 0`. |
-| `mynoupad.local` doesn't open | Use the IP address (OLED with bridge disabled, serial monitor or router). Check the network is 2.4 GHz. |
-| Volume knob goes the wrong way | Swap the encoder CLK and DT wires. |
+| Build error "MATRIX_ROW_PINS must list MATRIX_ROWS pins" | The number of pins in the list doesn't match the rows/cols count in `user_config.h`. |
+| A key does nothing, or two keys swap | Check the wire against the ✓ Check of the keys diagram; rows are listed top → bottom, columns left → right. |
+| OLED stays black | Check SDA/SCL and 3V3. Some modules use address `0x3D` (`OLED_I2C_ADDR`). 1.3" SH1106 modules are not supported. |
+| OLED stuck on "Aguardando Python" | Install the PC bridge, or set `ENABLE_PC_BRIDGE 0`. |
+| `mynoupad.local` doesn't open | Use the IP address (serial monitor, OLED with the bridge disabled, or your router). Check the network is 2.4 GHz. |
+| Volume knob goes the wrong way | `ENCODER_REVERSE 1`, or swap the CLK and DT wires. |
+| Knob does nothing (bare EC11) | Middle pin C must go to GND; A/B to CLK/DT. |
 | Wrong symbols typed by `STRING` | Set `KEYBOARD_LAYOUT` to your PC's layout. |
 | OLED shows `WARN: n line(s)` | A macro line has a typo or an unsupported key. |
 | Home Assistant does nothing | Token must start with `Bearer `; use the HA IP in `SECRET_HA_URL`; check `ENABLE_HOME_ASSISTANT 1`. |
 | Pad pauses briefly every 30 s | Home Assistant is unreachable — fix the URL or set `ENABLE_HOME_ASSISTANT 0`. |
-| RGB LED never lights | Board v1.1: set `PIN_NEO_RGB` to `38`. |
-| Motor doesn't vibrate | It needs the transistor driver; check the diode direction. |
+| RGB LED never lights | Board v1.1: `PIN_NEO_RGB 38`. |
+| Motor doesn't vibrate | It needs the transistor driver; check the transistor legs (E-B-C vs C-B-E) and the diode direction. |
+| Buzzer only clicks | It's an *active* buzzer; use a passive one. |
 
 ---
 
 ## Project layout
 
 ```
-platformio.ini            build settings (board, partitions, libraries)
-MynouPAD.ino              Arduino IDE entry point (code is in src/)
-src/MynouPAD.cpp          firmware
-src/secrets.h.example     settings template -> copy to src/secrets.h
-bridge/sync_volume.py     Windows volume bridge
-assets/mascot.svg         mascot
-assets/wiring.svg         wiring diagram (generated by tools/gen_wiring.py)
+platformio.ini              build settings (board, partitions, libraries)
+MynouPAD.ino                Arduino IDE entry point (code is in src/)
+src/MynouPAD.cpp            firmware
+src/config.h                hardware defaults (pins, keys, optional modules)
+src/user_config.h.example   your hardware overrides -> copy to src/user_config.h
+src/secrets.h.example       Wi-Fi / services -> copy to src/secrets.h
+bridge/                     Windows volume bridge (sync_volume.py, install.ps1)
+tools/gen_wiring.py         generates assets/wiring/*.svg from your config
+assets/                     mascot, wiring diagrams, Studio screenshots
 ```
 
 See [CHANGELOG.md](CHANGELOG.md) for version history.

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="440" viewBox="0 0 880 440">
+<rect width="880" height="440" rx="14" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+<text x="28" y="44" font-family="Helvetica, Arial, sans-serif" font-size="24" text-anchor="start" font-weight="bold" fill="#111827">6 · Passive buzzer</text>
+<rect x="765" y="22" width="87" height="28" rx="14" fill="#6b7280" stroke="none" stroke-width="2"/>
+<text x="808.5" y="41" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">OPTIONAL</text>
+<text x="28" y="72" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#4b5563">HAS_BUZZER · PIN_BUZZER (GPIO10)</text>
+<rect x="28" y="382" width="824" height="38" rx="10" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+<text x="44" y="407" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="bold" fill="#065f46">✓ Check: two short beeps at power-up.</text>
+<circle cx="140" cy="200" r="56" fill="#111827" stroke="#374151" stroke-width="3"/>
+<circle cx="140" cy="200" r="10" fill="#374151"/>
+<text x="140" y="290" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" font-weight="bold" fill="#111827">passive buzzer</text>
+<circle cx="196" cy="175" r="7" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<text x="214" y="168" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="start" font-weight="bold" fill="#111827">+</text>
+<circle cx="196" cy="225" r="7" fill="#fbbf24" stroke="#92400e" stroke-width="2"/>
+<text x="214" y="248" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="start" font-weight="bold" fill="#111827">−</text>
+<path d="M196,175 L330,175" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M196,175 L330,175" fill="none" stroke="#E69F00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="330" y="165" width="90" height="20" rx="3" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
+<text x="375" y="158" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#111827">100 Ω</text>
+<path d="M420,175 L560,175" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M420,175 L560,175" fill="none" stroke="#E69F00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="560" y="161" width="73" height="28" rx="14" fill="#E69F00" stroke="none" stroke-width="2"/>
+<text x="596.5" y="180" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#111827">GPIO10</text>
+<path d="M196,225 L560,225" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M196,225 L560,225" fill="none" stroke="#1f2937" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 6"/>
+<rect x="560" y="211" width="83" height="28" rx="14" fill="#1f2937" stroke="none" stroke-width="2"/>
+<text x="601.5" y="230" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="bold" fill="#ffffff">GND bus</text>
+<text x="40" y="330" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#374151">• Must be PASSIVE: the firmware plays tones (an active buzzer only clicks).</text>
+<text x="40" y="354" font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="start" font-weight="normal" fill="#374151">• The 100 Ω resistor protects the pin from magnetic buzzers (16–42 Ω).</text>
+</svg>
