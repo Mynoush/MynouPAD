@@ -1,4 +1,4 @@
-name: Build firmware
+name: Build
 
 on:
   push:
@@ -6,8 +6,31 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  firmware:
+    name: firmware (${{ matrix.variant }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: reference
+            config: ""
+          - variant: minimal-direct-keys
+            config: |
+              #define KEY_WIRING KEY_WIRING_DIRECT
+              #define DIRECT_KEY_PINS { 5, 6, 7, 15 }
+              #define DIRECT_LAYOUT_COLS 2
+              #define HAS_OLED 0
+              #define HAS_ENCODER 0
+              #define HAS_BUZZER 0
+              #define HAS_MOTOR 0
+              #define HAS_RGB_LED 0
+          - variant: matrix-4x3
+            config: |
+              #define MATRIX_ROWS 3
+              #define MATRIX_COLS 4
+              #define MATRIX_ROW_PINS { 7, 6, 5 }
+              #define MATRIX_COL_PINS { 15, 16, 17, 11 }
     steps:
       - uses: actions/checkout@v4
 
@@ -25,13 +48,18 @@ jobs:
       - name: Install PlatformIO
         run: pip install --upgrade platformio
 
-      - name: Use example secrets for CI
-        run: cp src/secrets.h.example src/secrets.h
+      - name: Configure
+        env:
+          USER_CONFIG: ${{ matrix.config }}
+        run: |
+          cp src/secrets.h.example src/secrets.h
+          if [ -n "$USER_CONFIG" ]; then printf '#pragma once\n%s\n' "$USER_CONFIG" > src/user_config.h; fi
 
       - name: Build
         run: pio run
 
       - name: Upload firmware
+        if: matrix.variant == 'reference'
         uses: actions/upload-artifact@v4
         with:
           name: mynoupad-firmware
@@ -41,11 +69,31 @@ jobs:
             .pio/build/mynoupad/partitions.bin
 
   bridge:
-    runs-on: ubuntu-latest
+    name: PC bridge (Windows .exe)
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check PC bridge syntax
-        run: python -m py_compile bridge/sync_volume.py
+
+      - name: Install dependencies
+        run: pip install -r bridge/requirements.txt pyinstaller
+
+      - name: Smoke test (imports, COM callback, port listing)
+        working-directory: bridge
+        run: |
+          python sync_volume.py --list-ports
+          python -c "import sync_volume as b; a=b.AudioEndpoint(); a.refresh(); print('volume:', a.read(), 'notify:', a.callback is not None); a.close()"
+
+      - name: Build MynouPAD-Bridge.exe
+        working-directory: bridge
+        run: pyinstaller --onefile --noconsole --name MynouPAD-Bridge sync_volume.py
+
+      - name: Upload bridge
+        uses: actions/upload-artifact@v4
+        with:
+          name: mynoupad-bridge-windows
+          path: |
+            bridge/dist/MynouPAD-Bridge.exe
+            bridge/install.ps1

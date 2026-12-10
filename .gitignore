@@ -1,5 +1,6 @@
 # Secrets file (contains Wi-Fi credentials, HA URL, and HA token)
 secrets.h
+user_config.h
 
 # Arduino IDE temporary build files and directories
 build/

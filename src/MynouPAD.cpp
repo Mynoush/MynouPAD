@@ -29,23 +29,11 @@
 #include <ArduinoJson.h>
 #include <map>
 #include "secrets.h"
-
-// Hardware definitions and pin mapping
-#define PIN_ENC_CLK  1
-#define PIN_ENC_DT   2
-#define PIN_ENC_SW   4
-
-#define PIN_I2C_SDA  8
-#define PIN_I2C_SCL  9
-
-#define PIN_NEO_RGB  48
+#include "config.h"   // hardware: keys, pins and optional modules (override in user_config.h)
 
 #define OLED_W       128
 #define OLED_H       64
 #define OLED_RST     -1
-#define OLED_I2C_ADDR 0x3C
-#define PIN_BUZZER   10
-#define PIN_MOTOR    18
 
 #define FIRMWARE_VERSION "7.3"
 
@@ -57,7 +45,7 @@
 #define ENABLE_PC_BRIDGE 1
 #endif
 #ifndef ENABLE_BRIDGE_HOTKEY
-#define ENABLE_BRIDGE_HOTKEY 1
+#define ENABLE_BRIDGE_HOTKEY 0   // legacy: the bridge now starts at logon (bridge/install.ps1)
 #endif
 #ifndef SECRET_HA_URL
 #define SECRET_HA_URL    "http://homeassistant.local:8123"
@@ -80,7 +68,9 @@
 #define LABEL_MAX_LEN    20
 
 // Global objects
+#if HAS_RGB_LED
 Adafruit_NeoPixel pixels(1, PIN_NEO_RGB, NEO_GRB + NEO_KHZ800);
+#endif
 USBHIDConsumerControl ConsumerControl;
 USBHIDKeyboard Keyboard;
 Adafruit_SSD1306 display(OLED_W, OLED_H, &Wire, OLED_RST);
@@ -114,18 +104,23 @@ const unsigned long HA_SYNC_INTERVAL_MS = 30000;
 // Friendly label cache (key = "macro_9" / "combo_9")
 std::map<String, String> labelOverrides;
 
-// Physical row correction for 7-8-9 (Top) and 1-2-3 (Base) layout
-const int pins_matrix_rows[3] = {7, 6, 5};
-const int pins_matrix_cols[3] = {15, 16, 17};
+// Keys (see config.h). Key numbers are 1..KEY_COUNT.
+#if KEY_WIRING == KEY_WIRING_MATRIX
+const int pins_matrix_rows[] = MATRIX_ROW_PINS;   // top -> bottom
+const int pins_matrix_cols[] = MATRIX_COL_PINS;   // left -> right
+static_assert(sizeof(pins_matrix_rows) / sizeof(int) == MATRIX_ROWS, "MATRIX_ROW_PINS must list MATRIX_ROWS pins");
+static_assert(sizeof(pins_matrix_cols) / sizeof(int) == MATRIX_COLS, "MATRIX_COL_PINS must list MATRIX_COLS pins");
+const int KEY_COUNT = MATRIX_ROWS * MATRIX_COLS;
+// Numeric-keypad numbering: bottom-left = 1
+inline int matrixKeyNumber(int r, int c) { return (MATRIX_ROWS - 1 - r) * MATRIX_COLS + c + 1; }
+#else
+const int pins_direct_keys[] = DIRECT_KEY_PINS;   // key 1, key 2, ...
+const int KEY_COUNT = sizeof(pins_direct_keys) / sizeof(int);
+static_assert(sizeof(pins_direct_keys) / sizeof(int) <= MAX_KEYS, "Too many keys: max 16");
+#endif
 
-const uint8_t logicalMap[3][3] = {
-    { '7', '8', '9' },
-    { '4', '5', '6' },
-    { '1', '2', '3' }
-};
-
-bool state_lastKeys[3][3] = { {false, false, false}, {false, false, false}, {false, false, false} };
-unsigned long time_lastDebounce[3][3] = { {0, 0, 0}, {0, 0, 0}, {0, 0, 0} };
+bool state_lastKeys[MAX_KEYS + 1]           = { false };   // index = key number
+unsigned long time_lastDebounce[MAX_KEYS + 1] = { 0 };
 const int DEBOUNCE_MS = 35;
 
 bool mdnsStarted              = false;
@@ -150,13 +145,38 @@ unsigned long lastRetryTimestamp = 0;
 bool isMenuMode           = false;
 int menuSelectedIndex     = 0;
 int menuScrollOffset      = 0;
-String menuItems[18];
+String menuItems[MAX_KEYS * 2];
 int menuCount             = 0;
 unsigned long menuTimeoutTimer = 0;
 bool ignoreNextKnobRelease     = false;
 unsigned long timer_knobPress  = 0;
 bool isKnobBeingLongPressed    = false;
 const int KNOB_LONG_PRESS_MS   = 600;
+
+// --------------------------------------------------------------------------------------
+// Optional-module helpers: calls become no-ops when a module is disabled in config.h
+// --------------------------------------------------------------------------------------
+void ledSet(uint8_t r, uint8_t g, uint8_t b) {
+#if HAS_RGB_LED
+    pixels.setPixelColor(0, r, g, b);
+    pixels.show();
+#endif
+}
+void buzz(unsigned int freq, unsigned long ms) {
+#if HAS_BUZZER
+    tone(PIN_BUZZER, freq, ms);
+#endif
+}
+void buzzBlocking(unsigned int freq, unsigned long ms) {
+#if HAS_BUZZER
+    tone(PIN_BUZZER, freq); delay(ms); noTone(PIN_BUZZER);
+#endif
+}
+void motorSet(bool on) {
+#if HAS_MOTOR
+    digitalWrite(PIN_MOTOR, on ? HIGH : LOW);
+#endif
+}
 
 // --------------------------------------------------------------------------------------
 // Official Mascot SVG (pixel-perfect match of drawFace() OLED boot animation)
@@ -333,7 +353,7 @@ textarea.editor{
     </div>
     <div class="pills">
       <span class="pill"><span class="dot" id="dot-wifi"></span><span id="pill-wifi">Wi-Fi...</span></span>
-      <span class="pill"><span class="dot" id="dot-py"></span><span id="pill-py">Python Bridge...</span></span>
+      <span class="pill" id="pill-bridge"><span class="dot" id="dot-py"></span><span id="pill-py">Python Bridge...</span></span>
       <span class="pill" id="pill-vol">Vol: --%</span>
       <a class="pill ha-link" id="ha-link" href="#" target="_blank">Home Assistant ↗</a>
     </div>
@@ -349,14 +369,14 @@ textarea.editor{
   <main class="grid-main">
     <section class="card">
       <div class="card-title">
-        <span>Matriz Física 3×3</span>
+        <span id="keys-title">Teclas</span>
         <span id="mode-badge" style="color:var(--accent)">MACRO NORMAL</span>
       </div>
-      <div class="mode-switch">
+      <div class="mode-switch" id="mode-switch">
         <button type="button" id="m-macro" class="mode-btn active-macro" onclick="setMode('macro')">Normal</button>
         <button type="button" id="m-combo" class="mode-btn" onclick="setMode('combo')">Combo (Knob)</button>
       </div>
-      <div class="knob-row">
+      <div class="knob-row" id="knob-row">
         <div style="display:flex;align-items:center;gap:10px">
           <div class="knob-dial" id="knob-vol">--%</div>
           <div>
@@ -411,8 +431,25 @@ textarea.editor{
 </div>
 <div class="toast" id="toast"></div>
 <script>
-const KEYS=['7','8','9','4','5','6','1','2','3'];
-let curBtn='9', curMode='macro', statusData={macros:{},labels:{}};
+let LAYOUT=[[7,8,9],[4,5,6],[1,2,3]];
+let curBtn='1', curMode='macro', statusData={macros:{},labels:{}};
+function applyHardware(hw){
+  if(!hw) return;
+  if(Array.isArray(hw.layout)&&hw.layout.length) LAYOUT=hw.layout;
+  const keys=LAYOUT.flat().map(String);
+  if(!keys.includes(curBtn)){ curBtn=keys[0]; loadEditor(); }
+  const cols=Math.max(...LAYOUT.map(r=>r.length));
+  const box=document.getElementById('matrix');
+  box.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  document.getElementById('keys-title').textContent=
+    `Teclas (${keys.length}) • ${hw.wiring==='direct'?'ligação direta':`matriz ${LAYOUT.length}×${cols}`}`;
+  const enc=hw.encoder!==false;
+  document.getElementById('mode-switch').style.display=enc?'':'none';
+  document.getElementById('knob-vol').parentElement.style.display=enc?'':'none';
+  if(!enc&&curMode==='combo') setMode('macro');
+  document.getElementById('pill-bridge').style.display=hw.pc_bridge===false?'none':'';
+  document.getElementById('ha-link').style.display=hw.home_assistant===false?'none':'';
+}
 
 const API_HDR={'X-MynouPAD':'1'};
 function esc(s){
@@ -433,7 +470,7 @@ function fmtUptime(s){
 function renderMatrix(){
   const box=document.getElementById('matrix');
   box.innerHTML='';
-  KEYS.forEach(k=>{
+  LAYOUT.flat().map(String).forEach(k=>{
     const id=`${curMode}_${k}`;
     const sz=(statusData.macros||{})[id]||0;
     const lbl=(statusData.labels||{})[id]||(sz>0?id:'Livre');
@@ -450,6 +487,7 @@ async function fetchStatus(){
     const r=await fetch('/api/status');
     if(!r.ok) return;
     statusData=await r.json();
+    applyHardware(statusData.hw);
     if(statusData.ha_url) document.getElementById('ha-link').href=statusData.ha_url;
     document.getElementById('dot-wifi').className='dot ok';
     document.getElementById('pill-wifi').textContent=`${statusData.ip} (${statusData.rssi} dBm)`;
@@ -834,12 +872,36 @@ String buildStatusJson() {
     doc["ffat_total"]    = ffAtMounted ? (uint32_t)FFat.totalBytes() : 0;
     doc["ffat_used"]     = ffAtMounted ? (uint32_t)FFat.usedBytes() : 0;
 
+    // Hardware description so MynouPAD Studio adapts to each build
+    JsonObject hw = doc["hw"].to<JsonObject>();
+    hw["keys"]    = KEY_COUNT;
+    hw["wiring"]  = (KEY_WIRING == KEY_WIRING_MATRIX) ? "matrix" : "direct";
+    hw["oled"]    = (bool)HAS_OLED;
+    hw["encoder"] = (bool)HAS_ENCODER;
+    hw["buzzer"]  = (bool)HAS_BUZZER;
+    hw["motor"]   = (bool)HAS_MOTOR;
+    hw["rgb_led"] = (bool)HAS_RGB_LED;
+    hw["pc_bridge"] = (bool)ENABLE_PC_BRIDGE;
+    hw["home_assistant"] = (bool)ENABLE_HOME_ASSISTANT;
+    JsonArray layout = hw["layout"].to<JsonArray>();   // rows as shown, top first
+#if KEY_WIRING == KEY_WIRING_MATRIX
+    for (int r = 0; r < MATRIX_ROWS; r++) {
+        JsonArray row = layout.add<JsonArray>();
+        for (int c = 0; c < MATRIX_COLS; c++) row.add(matrixKeyNumber(r, c));
+    }
+#else
+    for (int i = 0; i < KEY_COUNT; i += DIRECT_LAYOUT_COLS) {
+        JsonArray row = layout.add<JsonArray>();
+        for (int j = i; j < i + DIRECT_LAYOUT_COLS && j < KEY_COUNT; j++) row.add(j + 1);
+    }
+#endif
+
     JsonObject macrosObj = doc["macros"].to<JsonObject>();
     JsonObject labelsObj = doc["labels"].to<JsonObject>();
 
     const char* modes[2] = {"macro", "combo"};
     for (int m = 0; m < 2; m++) {
-        for (int b = 1; b <= 9; b++) {
+        for (int b = 1; b <= KEY_COUNT; b++) {
             String key = String(modes[m]) + "_" + String(b);
             String path = "/" + key + ".txt";
             size_t sz = 0;
@@ -862,6 +924,7 @@ String buildStatusJson() {
 // OLED Interface & Haptics
 // --------------------------------------------------------------------------------------
 void drawFace(bool isBlinking) {
+    if (!HAS_OLED) return;
     display.clearDisplay();
     if (isBlinking) display.fillRect(41, 24, 12, 2, SSD1306_WHITE);
     else            display.fillRect(41, 19, 12, 12, SSD1306_WHITE);
@@ -875,6 +938,7 @@ void drawFace(bool isBlinking) {
 }
 
 void showSplash() {
+    if (!HAS_OLED) return;
     display.clearDisplay(); display.setTextColor(SSD1306_WHITE);
     String b = "MynouPAD"; display.setTextSize(2);
     for (int i = 0; i <= (int)b.length(); i++) {
@@ -902,19 +966,20 @@ void drawHeader() {
 }
 
 void atualizaDisplay() {
+    if (!HAS_OLED) return;
     display.clearDisplay();
     drawHeader();
 
     if (traceTimer > 0 && millis() - traceTimer < 3000) {
         if (traceMacroResult == "NOT FOUND/EMPTY") {
-            char keyDigit = ' ';
+            String keyNum = "";
             for (int i = 0; i < (int)traceMacroFile.length(); i++) {
-                if (isDigit(traceMacroFile[i])) { keyDigit = traceMacroFile[i]; break; }
+                if (isDigit(traceMacroFile[i])) keyNum += traceMacroFile[i];
             }
             display.setTextSize(5);
             display.setTextColor(SSD1306_WHITE);
-            display.setCursor(51, 24);
-            display.print(keyDigit);
+            display.setCursor(keyNum.length() > 1 ? 34 : 51, 24);
+            display.print(keyNum);
         } else {
             String friendlyName = traduzirNome(traceMacroFile);
             display.setCursor(0, 24);
@@ -970,7 +1035,7 @@ void populateMenu() {
     File rootDir = FFat.open("/");
     if (!rootDir) return;
     File fileEntry = rootDir.openNextFile();
-    while (fileEntry && menuCount < 18) {
+    while (fileEntry && menuCount < MAX_KEYS * 2) {
         if (fileEntry.size() > 0) {
             String fName = String(fileEntry.name());
             if (fName.indexOf("macro_") != -1 || fName.indexOf("combo_") != -1) {
@@ -982,6 +1047,7 @@ void populateMenu() {
 }
 
 void drawMenu() {
+    if (!HAS_OLED) return;
     display.clearDisplay();
     display.setTextSize(1);
     display.setTextColor(SSD1306_WHITE);
@@ -1014,15 +1080,15 @@ void drawMenu() {
 
 void triggerHaptic(int pattern) {
     if (pattern == 1) {
-        digitalWrite(PIN_MOTOR, HIGH); timer_vibration = millis() + 85;  state_vibration = 1;
+        motorSet(true); timer_vibration = millis() + 85;  state_vibration = 1;
     } else if (pattern == 2) {
-        digitalWrite(PIN_MOTOR, HIGH); timer_vibration = millis() + 150; state_vibration = 1;
+        motorSet(true); timer_vibration = millis() + 150; state_vibration = 1;
     } else if (pattern == 3) {
-        digitalWrite(PIN_MOTOR, HIGH); timer_vibration = millis() + 85;  state_vibration = 2;
+        motorSet(true); timer_vibration = millis() + 85;  state_vibration = 2;
     } else if (pattern == 4) {
-        digitalWrite(PIN_MOTOR, HIGH); timer_vibration = millis() + 300; state_vibration = 1;
+        motorSet(true); timer_vibration = millis() + 300; state_vibration = 1;
     } else if (pattern == 5) {
-        digitalWrite(PIN_MOTOR, HIGH); timer_vibration = millis() + 25;  state_vibration = 1;
+        motorSet(true); timer_vibration = millis() + 25;  state_vibration = 1;
     }
 }
 
@@ -1059,7 +1125,10 @@ String getArg(AsyncWebServerRequest *r, const char *name, const String &def = ""
 }
 
 bool isValidKey(const String &b) {
-    return b.length() == 1 && b[0] >= '1' && b[0] <= '9';
+    if (b.length() == 0 || b.length() > 2) return false;
+    for (size_t i = 0; i < b.length(); i++) if (!isDigit(b[i])) return false;
+    int n = b.toInt();
+    return n >= 1 && n <= KEY_COUNT;
 }
 
 void setupWebServer() {
@@ -1129,7 +1198,7 @@ void setupWebServer() {
     server.on("/api/trigger", HTTP_POST, [](AsyncWebServerRequest *r) {
         if (!checkWriteRequest(r)) return;
         String b = getArg(r, "btn");
-        if (!isValidKey(b)) { r->send(400, "application/json", "{\"error\":\"btn must be 1..9\"}"); return; }
+        if (!isValidKey(b)) { r->send(400, "application/json", "{\"error\":\"btn out of range\"}"); return; }
         String mode = getArg(r, "mode", "macro");
         pendingTriggerPath = (mode == "combo") ? ("/combo_" + b + ".txt") : ("/macro_" + b + ".txt");
         r->send(200, "application/json", "{\"ok\":true,\"queued\":\"" + pendingTriggerPath + "\"}");
@@ -1183,23 +1252,31 @@ void setup() {
 #endif
     USB.begin();
 
-    pixels.begin(); pixels.setBrightness(15); pixels.show();
+#if HAS_RGB_LED
+    pixels.begin(); pixels.setBrightness(RGB_BRIGHTNESS); pixels.show();
+#endif
+#if HAS_OLED
     Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
     if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_I2C_ADDR)) {
         Serial.println("OLED not found - check wiring and I2C address (0x3C/0x3D)");
     }
+#endif
 
     showSplash();
     if (!FFat.begin(true)) Serial.println("FFat Error - check the partition scheme (3MB APP / 9.9MB FATFS)");
     else ffAtMounted = true;
     loadLabelsFromFFat();
 
+#if HAS_BUZZER
     pinMode(PIN_BUZZER, OUTPUT);
+#endif
+#if HAS_MOTOR
     pinMode(PIN_MOTOR, OUTPUT);
-    digitalWrite(PIN_MOTOR, LOW);
+#endif
+    motorSet(false);
 
-    tone(PIN_BUZZER, 988); delay(80); noTone(PIN_BUZZER); delay(40);
-    tone(PIN_BUZZER, 1319); delay(150); noTone(PIN_BUZZER);
+    buzzBlocking(988, 80); delay(40);
+    buzzBlocking(1319, 150);
 
     WiFi.mode(WIFI_STA);
     WiFi.setAutoReconnect(true);
@@ -1213,22 +1290,57 @@ void setup() {
     setupWebServer();
     maintainWifi();
 
+#if HAS_ENCODER
+    // ESP32Encoder defaults to internal pull-DOWNs; encoders switch to GND, so use pull-ups
+    // (required for a bare EC11, harmless with a KY-040 that has its own 10k pull-ups).
+    ESP32Encoder::useInternalWeakPullResistors = puType::up;
     encoder.attachHalfQuad(PIN_ENC_DT, PIN_ENC_CLK);
     pinMode(PIN_ENC_SW, INPUT_PULLUP);
-    for (int i = 0; i < 3; i++) {
-        pinMode(pins_matrix_cols[i], INPUT_PULLUP);
-        pinMode(pins_matrix_rows[i], INPUT);
-    }
+#endif
+#if KEY_WIRING == KEY_WIRING_MATRIX
+    for (int c = 0; c < MATRIX_COLS; c++) pinMode(pins_matrix_cols[c], INPUT_PULLUP);
+    for (int r = 0; r < MATRIX_ROWS; r++) pinMode(pins_matrix_rows[r], INPUT);
+#else
+    for (int i = 0; i < KEY_COUNT; i++) pinMode(pins_direct_keys[i], INPUT_PULLUP);
+#endif
     bootTimerTimestamp = millis();
 }
 
 bool readKnobStable() {
+    if (!HAS_ENCODER) return false;
     int count = 0;
     for (int i = 0; i < 5; i++) {
         if (digitalRead(PIN_ENC_SW) == LOW) count++;
         delayMicroseconds(200);
     }
     return (count >= 3);
+}
+
+// Debounces one key and runs its macro (or combo macro while the knob is held).
+// Keys 1..9 without a macro type their own digit.
+void handleKey(int n, bool reading, bool knob) {
+    if (reading == state_lastKeys[n] || (millis() - time_lastDebounce[n] <= (unsigned long)DEBOUNCE_MS)) return;
+    time_lastDebounce[n] = millis();
+    state_lastKeys[n] = reading;
+    char fallback = (n <= 9) ? (char)('0' + n) : 0;
+
+    if (reading) {
+        if (!knob) triggerHaptic(1);
+        String path = knob ? "/combo_" + String(n) + ".txt" : "/macro_" + String(n) + ".txt";
+        if (knob) isComboModeActive = true;
+
+        if (executarArquivoDucky(path)) {
+            buzz(600, 50);
+            buzz(400, 80);
+            if (knob) triggerHaptic(3);
+        } else {
+            if (fallback) Keyboard.press(fallback);
+            if (knob) triggerHaptic(4);
+        }
+        timer_ledFlash = millis() + 120;
+    } else if (fallback) {
+        Keyboard.release(fallback);
+    }
 }
 
 // --------------------------------------------------------------------------------------
@@ -1252,8 +1364,8 @@ void loop() {
         String p = pendingTriggerPath;
         pendingTriggerPath = "";
         if (executarArquivoDucky(p)) {
-            tone(PIN_BUZZER, 600, 50);
-            tone(PIN_BUZZER, 400, 80);
+            buzz(600, 50);
+            buzz(400, 80);
             triggerHaptic(p.indexOf("combo_") != -1 ? 3 : 1);
         } else {
             triggerHaptic(4);
@@ -1275,7 +1387,7 @@ void loop() {
             ConsumerControl.press(CONSUMER_CONTROL_VOLUME_DECREMENT); ConsumerControl.release();
             triggerHaptic(5);
         } else if (cmd == "beep") {
-            tone(PIN_BUZZER, 1046, 90);
+            buzz(1046, 90);
             triggerHaptic(1);
         }
         pendingHaSync = true;
@@ -1305,45 +1417,27 @@ void loop() {
         }
     }
 
-    for (int r = 0; r < 3; r++) {
+#if KEY_WIRING == KEY_WIRING_MATRIX
+    for (int r = 0; r < MATRIX_ROWS; r++) {
         pinMode(pins_matrix_rows[r], OUTPUT);
         digitalWrite(pins_matrix_rows[r], LOW);
-
-        for (int c = 0; c < 3; c++) {
-            bool reading = (digitalRead(pins_matrix_cols[c]) == LOW);
-
-            if (reading != state_lastKeys[r][c] && (millis() - time_lastDebounce[r][c] > DEBOUNCE_MS)) {
-                time_lastDebounce[r][c] = millis();
-                state_lastKeys[r][c] = reading;
-
-                if (reading) {
-                    if (!knob) triggerHaptic(1);
-
-                    char k = logicalMap[r][c];
-                    String path = knob ? "/combo_" + String(k) + ".txt" : "/macro_" + String(k) + ".txt";
-                    if (knob) isComboModeActive = true;
-
-                    if (executarArquivoDucky(path)) {
-                        tone(PIN_BUZZER, 600, 50);
-                        tone(PIN_BUZZER, 400, 80);
-                        if (knob) triggerHaptic(3);
-                    } else {
-                        Keyboard.press(k);
-                        if (knob) triggerHaptic(4);
-                    }
-                    timer_ledFlash = millis() + 120;
-                } else {
-                    Keyboard.release(logicalMap[r][c]);
-                }
-            }
+        delayMicroseconds(5);
+        for (int c = 0; c < MATRIX_COLS; c++) {
+            handleKey(matrixKeyNumber(r, c), digitalRead(pins_matrix_cols[c]) == LOW, knob);
         }
         pinMode(pins_matrix_rows[r], INPUT);
     }
+#else
+    for (int i = 0; i < KEY_COUNT; i++) {
+        handleKey(i + 1, digitalRead(pins_direct_keys[i]) == LOW, knob);
+    }
+#endif
 
-    long p = encoder.getCount();
+    long p = HAS_ENCODER ? encoder.getCount() : 0;
     if (p != lastEncoderValue) {
+        bool turnedUp = (p > lastEncoderValue) != (ENCODER_REVERSE != 0);
         if (isMenuMode) {
-            if (p > lastEncoderValue) menuSelectedIndex++; else menuSelectedIndex--;
+            if (turnedUp) menuSelectedIndex++; else menuSelectedIndex--;
             if (menuSelectedIndex < 0) menuSelectedIndex = 0;
             if (menuSelectedIndex >= menuCount) menuSelectedIndex = menuCount - 1;
             if (menuSelectedIndex < menuScrollOffset) menuScrollOffset = menuSelectedIndex;
@@ -1352,7 +1446,7 @@ void loop() {
             triggerHaptic(5);
         } else {
             vuBarsLevel = 10;
-            if (p > lastEncoderValue) ConsumerControl.press(CONSUMER_CONTROL_VOLUME_INCREMENT);
+            if (turnedUp) ConsumerControl.press(CONSUMER_CONTROL_VOLUME_INCREMENT);
             else ConsumerControl.press(CONSUMER_CONTROL_VOLUME_DECREMENT);
             ConsumerControl.release();
             timer_volFlash = millis() + 200;
@@ -1362,9 +1456,9 @@ void loop() {
     }
 
     if (state_vibration > 0 && millis() > timer_vibration) {
-        if (state_vibration == 1) { digitalWrite(PIN_MOTOR, LOW); state_vibration = 0; }
-        else if (state_vibration == 2) { digitalWrite(PIN_MOTOR, LOW); timer_vibration = millis() + 60; state_vibration = 3; }
-        else if (state_vibration == 3) { digitalWrite(PIN_MOTOR, HIGH); timer_vibration = millis() + 40; state_vibration = 1; }
+        if (state_vibration == 1) { motorSet(false); state_vibration = 0; }
+        else if (state_vibration == 2) { motorSet(false); timer_vibration = millis() + 60; state_vibration = 3; }
+        else if (state_vibration == 3) { motorSet(true); timer_vibration = millis() + 40; state_vibration = 1; }
     }
 
     if (knobStateHistory && !knob) {
@@ -1374,8 +1468,8 @@ void loop() {
             if (menuCount > 0) {
                 String path = "/" + menuItems[menuSelectedIndex];
                 if (executarArquivoDucky(path)) {
-                    tone(PIN_BUZZER, 600, 50);
-                    tone(PIN_BUZZER, 400, 80);
+                    buzz(600, 50);
+                    buzz(400, 80);
                     triggerHaptic(path.indexOf("combo_") != -1 ? 3 : 1);
                 } else {
                     triggerHaptic(4);
@@ -1404,8 +1498,7 @@ void loop() {
             isMuteActive = (volumeAtual == -1);
             if (!pythonBridgeActive) {
                 pythonBridgeActive = true;
-                pixels.setPixelColor(0, 0, 255, 0);
-                pixels.show();
+                ledSet(0, 255, 0);
                 pendingHaSync = true;
             }
             if (!isMenuMode) atualizaDisplay();
@@ -1427,14 +1520,13 @@ void loop() {
     if (millis() - lT > 60) {
         frameCounter++;
         if (vuBarsLevel > 0) vuBarsLevel--;
-        if (millis() < timer_ledFlash) pixels.setPixelColor(0, 150, 255, 150);
+        if (millis() < timer_ledFlash) ledSet(150, 255, 150);
         else if (pythonBridgeActive || !ENABLE_PC_BRIDGE) {
-            if (isMuteActive) pixels.setPixelColor(0, 255, 0, 0);
-            else pixels.setPixelColor(0, 0, 180, 255);
+            if (isMuteActive) ledSet(255, 0, 0);
+            else ledSet(0, 180, 255);
         } else {
-            pixels.setPixelColor(0, 50, 50, 0);
+            ledSet(50, 50, 0);
         }
-        pixels.show();
 
         if (isMenuMode) drawMenu();
         else atualizaDisplay();
