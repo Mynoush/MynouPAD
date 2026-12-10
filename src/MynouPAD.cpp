@@ -29,6 +29,7 @@
 #include <ArduinoJson.h>
 #include "mbedtls/base64.h"
 #include <map>
+#include <vector>
 #include "secrets.h"
 #include "config.h"   // hardware: keys, pins and optional modules (override in user_config.h)
 
@@ -1134,16 +1135,14 @@ bool isAllowedHost(AsyncWebServerRequest *r) {
 // Expected "Authorization: Basic <token>" value for the Studio login, built once.
 static const String &expectedBasicToken() {
     static String token;
-    static bool built = false;
-    if (!built) {
-        built = true;
+    if (token.length() == 0) {
         String cred = String(studioUser()) + ":" + SECRET_WEB_PASSWORD;
-        unsigned char buf[512];
+        std::vector<unsigned char> buf(4 * ((cred.length() + 2) / 3) + 1);
         size_t olen = 0;
-        if (mbedtls_base64_encode(buf, sizeof(buf) - 1, &olen,
+        if (mbedtls_base64_encode(buf.data(), buf.size(), &olen,
                                   (const unsigned char *)cred.c_str(), cred.length()) == 0) {
             buf[olen] = 0;
-            token = String((const char *)buf);
+            token = String((const char *)buf.data());
         }
     }
     return token;
@@ -1186,7 +1185,8 @@ bool checkAuth(AsyncWebServerRequest *r) {
 #endif
     }
     if (basicAuthOk(r)) return true;
-    r->requestAuthentication();
+    // Basic challenge to match basicAuthOk() (the library's default challenge is Digest).
+    r->requestAuthentication(AsyncAuthType::AUTH_BASIC, "MynouPAD");
     return false;
 }
 
