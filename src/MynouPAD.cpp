@@ -54,10 +54,16 @@
 #define SECRET_HA_TOKEN  ""
 #endif
 #ifndef SECRET_WEB_USER
-#define SECRET_WEB_USER  ""
+#define SECRET_WEB_USER  "admin"
 #endif
 #ifndef SECRET_WEB_PASSWORD
 #define SECRET_WEB_PASSWORD ""
+#endif
+// The pad types on your PC, so Studio and the API stay locked until a password is
+// set. Set this to 1 in secrets.h only if you accept that anyone on your network
+// can run keystrokes on your PC.
+#ifndef STUDIO_ALLOW_NO_LOGIN
+#define STUDIO_ALLOW_NO_LOGIN 0
 #endif
 #define HA_BASE_URL      SECRET_HA_URL
 
@@ -1098,11 +1104,42 @@ void triggerHaptic(int pattern) {
 // --------------------------------------------------------------------------------------
 // Web server helpers
 // --------------------------------------------------------------------------------------
-// Optional HTTP login (SECRET_WEB_USER / SECRET_WEB_PASSWORD). Returns false and
-// asks the browser for credentials when they are missing or wrong.
+// Login user; an empty SECRET_WEB_USER (older secrets.h files) falls back to "admin".
+static const char *studioUser() {
+    return strlen(SECRET_WEB_USER) > 0 ? SECRET_WEB_USER : "admin";
+}
+
+// Only answer requests addressed to this pad (its IP or mynoupad.local). This stops
+// DNS-rebinding pages, which reach the pad under their own host name.
+bool isAllowedHost(AsyncWebServerRequest *r) {
+    const AsyncWebHeader *hd = r->getHeader("Host");
+    if (!hd) return true;                       // HTTP/1.0 clients send no Host
+    String h = hd->value();
+    h.toLowerCase();
+    int colon = h.indexOf(':');
+    if (colon >= 0) h = h.substring(0, colon);
+    return h == WiFi.localIP().toString() || h == "mynoupad.local" || h == "mynoupad";
+}
+
+// HTTP login (SECRET_WEB_USER / SECRET_WEB_PASSWORD). Without a password the Studio
+// and the API stay locked, unless STUDIO_ALLOW_NO_LOGIN is 1. Returns false and
+// answers the request when access is refused.
 bool checkAuth(AsyncWebServerRequest *r) {
-    if (strlen(SECRET_WEB_USER) == 0) return true;
-    if (r->authenticate(SECRET_WEB_USER, SECRET_WEB_PASSWORD)) return true;
+    if (!isAllowedHost(r)) {
+        r->send(421, "text/plain", "Misdirected request");
+        return false;
+    }
+    if (strlen(SECRET_WEB_PASSWORD) == 0) {
+#if STUDIO_ALLOW_NO_LOGIN
+        return true;
+#else
+        r->send(403, "text/plain; charset=utf-8",
+                "MynouPAD Studio is locked: set SECRET_WEB_PASSWORD in src/secrets.h and flash the pad again.\n"
+                "(Or set STUDIO_ALLOW_NO_LOGIN to 1 to run without a login - not recommended.)\n");
+        return false;
+#endif
+    }
+    if (r->authenticate(studioUser(), SECRET_WEB_PASSWORD)) return true;
     r->requestAuthentication();
     return false;
 }

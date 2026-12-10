@@ -355,16 +355,19 @@ In Home Assistant: click your **profile** (bottom left) → **Security** → **L
 
 ### 3. Home Assistant → Pad
 
-Add the following to `configuration.yaml`. If you enable the Studio login, add `username:` and `password:` to each command.
+Add the following to `configuration.yaml`, with the Studio login from `secrets.h` in `username:` and
+`password:` (keep the password in Home Assistant's `secrets.yaml`).
 
 **Warning:** The pad serves Studio and the API over plain HTTP, so Studio credentials cross the network
-unencrypted. Use a Studio login only on a network where you trust every device.
+unencrypted. Use the pad only on a network where you trust every device.
 
 ```yaml
 rest_command:
   mynoupad_key:
     url: "http://mynoupad.local/api/trigger"
     method: post
+    username: "admin"
+    password: !secret mynoupad_password
     headers:
       X-MynouPAD: "1"
     content_type: "application/x-www-form-urlencoded"
@@ -372,6 +375,8 @@ rest_command:
   mynoupad_action:
     url: "http://mynoupad.local/api/action"
     method: post
+    username: "admin"
+    password: !secret mynoupad_password
     headers:
       X-MynouPAD: "1"
     content_type: "application/x-www-form-urlencoded"
@@ -400,7 +405,8 @@ data:
 | `SECRET_HA_URL` / `SECRET_HA_TOKEN` | — | Home Assistant address and `Bearer <token>` |
 | `ENABLE_PC_BRIDGE` | `1` | `0` = no PC bridge; the OLED shows "Pronto" + IP |
 | `ENABLE_BRIDGE_HOTKEY` | `0` | legacy: send `CTRL+ALT+SHIFT+M` after boot to launch the bridge |
-| `SECRET_WEB_USER` / `SECRET_WEB_PASSWORD` | empty | login for MynouPAD Studio and the API |
+| `SECRET_WEB_USER` / `SECRET_WEB_PASSWORD` | `admin` / empty | login for MynouPAD Studio and the API. **Required**: without a password, Studio and the API stay locked |
+| `STUDIO_ALLOW_NO_LOGIN` | `0` | `1` runs Studio without a login (anyone on your network can type on your PC) |
 | `KEYBOARD_LAYOUT` | US | layout used by `STRING`, e.g. `KeyboardLayout_pt_BR` |
 
 **`src/user_config.h`** holds your hardware. The defaults are in `src/config.h`:
@@ -436,7 +442,7 @@ Parameters are form fields (`application/x-www-form-urlencoded`). Keys are `1`�
 | GET | `/mascot.svg` | | Mascot icon |
 
 ```bash
-curl -X POST -H "X-MynouPAD: 1" -d "btn=5&mode=macro" http://mynoupad.local/api/trigger
+curl -u admin:YOUR_PASSWORD -X POST -H "X-MynouPAD: 1" -d "btn=5&mode=macro" http://mynoupad.local/api/trigger
 ```
 
 ---
@@ -445,7 +451,8 @@ curl -X POST -H "X-MynouPAD: 1" -d "btn=5&mode=macro" http://mynoupad.local/api/
 
 The pad types on your PC, so anyone who can reach its web page can type on your PC.
 
-- Use `SECRET_WEB_USER` / `SECRET_WEB_PASSWORD` only on a network where you trust every device; the login travels over plain HTTP.
+- Studio and the API stay locked until you set `SECRET_WEB_PASSWORD`. The login travels over plain HTTP, so use the pad only on a network where you trust every device.
+- The pad only answers requests addressed to its IP or `mynoupad.local`, which blocks DNS-rebinding pages.
 - The `X-MynouPAD` header requirement stops other websites open in your browser from triggering macros.
 - Don't expose the pad to the internet (no port forwarding). Use Home Assistant's remote access instead.
 - `secrets.h` holds your Wi-Fi password and Home Assistant token — never commit it.

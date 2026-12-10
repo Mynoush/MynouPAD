@@ -2,6 +2,11 @@
 
 All notable changes to **MynouPAD S3** are documented in this file.
 
+## [7.3.1] - Unreleased
+### Security
+- **Studio login is now required.** Without `SECRET_WEB_PASSWORD`, Studio and the API answer 403 and ask you to set one. `SECRET_WEB_USER` defaults to `admin`. `STUDIO_ALLOW_NO_LOGIN 1` restores the old open behaviour. Home Assistant's `rest_command` needs `username:` / `password:` (see README).
+- The web server only answers requests addressed to the pad's IP or `mynoupad.local` (blocks DNS rebinding).
+
 ## [7.3.0] - 2026-12-09
 ### Added
 - **Build your own variant**: hardware lives in `src/config.h`, overridden by `src/user_config.h` (git-ignored). Keys can be a matrix of any size or wired directly (1–16 keys); OLED, encoder, buzzer, motor and RGB LED are each optional (`HAS_*`); every pin is configurable.
