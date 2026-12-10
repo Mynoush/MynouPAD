@@ -226,10 +226,11 @@ Vibration patterns: short = key/macro · double = combo macro or menu opened · 
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:648e516ca0793dcc5935b5d25de0c68b7c2b5abd85f842cadf70d526833593a1 -->
+<!-- coderabbit-ai-generated-section:v1:b3636c1bb25c283f9c40a5eb202e204d8ff7e94698e8fd5862b8eb65078f872f -->
 
 Write one command per line. Use uppercase for `STRING`, `DELAY`, `REM`, `HA_TOGGLE`, and `HA_SERVICE`.
-Key names, modifiers, and media commands are case-insensitive. The text after `STRING` keeps its original case.
+Named keys, modifiers, and media commands are case-insensitive. Bare letters preserve case: `a` types
+a lowercase letter, while `A` adds Shift. The text after `STRING` keeps its original case.
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -257,10 +258,19 @@ ENTER
 If a line is not understood (typo, unsupported key) the macro still runs the other lines and the OLED shows
 `Status: WARN: n line(s)`.
 
-**Keyboard layout:** the pad types as a US keyboard by default. If your PC uses another layout (e.g. Brazilian
-ABNT2), symbols such as `/ ; : ' "` and accented letters in `STRING` come out wrong. With Arduino-ESP32 3.1.0 or later, you can set
-`KEYBOARD_LAYOUT` in `secrets.h` (e.g. `KeyboardLayout_pt_BR`). Key combos with letters, digits and the special
-keys above work on any layout.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:457a391960a5bc1151a1c444127004bdbfca7f4c74f87ccc79ed12c86fdbc565 -->
+
+**Keyboard layout:** the pad types as a US keyboard by default. With Arduino-ESP32 3.1.0 or later, set
+`KEYBOARD_LAYOUT` in `secrets.h` to match your PC layout (for example, `KeyboardLayout_pt_BR` for
+Brazilian ABNT2). This maps ASCII symbols such as `/ ; : ' "` to the correct keys for that layout.
+
+Use ASCII text with `STRING`. Selecting `KeyboardLayout_pt_BR` does not add support for accented
+characters: the UTF-8 bytes of a character such as `é` may be sent as non-printing keys, even if
+the macro reports success. Key combos with letters, digits, and the special keys above work on any layout.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ---
 
